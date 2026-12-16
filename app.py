@@ -115,7 +115,7 @@ def logo_img(size=52):
 
 st.markdown(f"""
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Big+Shoulders+Display:wght@600;700;800;900&display=swap');
 
   /* ── Reset & Base ── */
   .block-container {{ padding-top: 1.2rem; max-width: 1200px; }}
@@ -518,6 +518,103 @@ st.markdown(f"""
     text-align:center; color:#94a3b8; font-size:.73rem;
     margin-top:2.5rem; padding-top:1rem;
     border-top: 1px solid var(--border);
+  }}
+
+  /* ═══════════ STATIUM 2.0 — design layer ═══════════ */
+  :root {{
+    --font-display: 'Big Shoulders Display', 'Space Grotesk', sans-serif;
+    --font-ui: 'Space Grotesk', sans-serif;
+    --font-data: 'IBM Plex Mono', monospace;
+    --r-sm: 4px; --r-md: 8px; --r-lg: 14px;
+    --ease-out: cubic-bezier(.2,.8,.2,1);
+    --dur-1: 150ms; --dur-2: 260ms; --dur-3: 420ms;
+  }}
+
+  /* Typography: scoreboard display for headlines + big numerals, mono for data */
+  h1, h2, h3, h4 {{
+    font-family: var(--font-display) !important; font-weight: 800 !important;
+    text-transform: uppercase; letter-spacing: .6px !important; line-height: 1.05 !important;
+  }}
+  h3 {{ font-size: 2.1rem !important; }}
+  h4 {{ font-size: 1.55rem !important; }}
+  .stat-header {{ gap: 18px; }}
+  .stat-title {{ font-family: var(--font-display); font-weight: 900; font-size: 3.4rem; letter-spacing: 5px; line-height: .92; }}
+  .stat-tagline {{ letter-spacing: 2.6px; }}
+  .stat-card-num {{ font-family: var(--font-display); font-size: 2.7rem; font-weight: 800; letter-spacing: .5px; line-height: 1; }}
+  .vb-match {{ font-family: var(--font-display); font-size: 1.4rem; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; }}
+  .vb-odds-num {{ font-family: var(--font-display); font-size: 3.3rem; font-weight: 900; letter-spacing: 0; }}
+  .pod-match {{ font-family: var(--font-display); font-size: 1.9rem; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; line-height: 1; }}
+  .pod-market {{ font-family: var(--font-display); font-size: 2.5rem; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; line-height: 1; }}
+  .pod-odds-num {{ font-family: var(--font-display); font-size: 3.6rem; font-weight: 900; letter-spacing: 0; }}
+  .hit-team {{ font-family: var(--font-display); font-size: 1.6rem; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; }}
+  .hit-pct {{ font-family: var(--font-display); font-size: 3.6rem; font-weight: 900; }}
+  .hit-val {{ font-family: var(--font-display); font-size: 1.8rem; font-weight: 800; }}
+
+  /* Tabs: terminal labels */
+  [data-baseweb="tab-list"] {{ gap: 4px; border-bottom: 1px solid var(--border); }}
+  [data-baseweb="tab"] {{ background: transparent !important; }}
+  [data-baseweb="tab"] p {{ font-family: var(--font-data) !important; font-size: .76rem !important; font-weight: 600 !important;
+    text-transform: uppercase; letter-spacing: .8px; }}
+  [data-baseweb="tab"][aria-selected="true"] p {{ color: var(--brand-ink) !important; }}
+  [data-baseweb="tab-highlight"] {{ background: var(--brand) !important; height: 2px !important; box-shadow: 0 0 12px rgba(0,168,107,.8); }}
+
+  /* Shapes: HUD corner brackets + pitch-line motif */
+  .pod {{
+    position: relative;
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240' fill='none' stroke='%2300A86B' stroke-opacity='.17' stroke-width='1.5'%3E%3Ccircle cx='120' cy='120' r='58'/%3E%3Ccircle cx='120' cy='120' r='3' fill='%2300A86B' fill-opacity='.25'/%3E%3Cline x1='120' y1='0' x2='120' y2='240'/%3E%3Cpath d='M0 76h40v88H0M240 76h-40v88h40'/%3E%3C/svg%3E"),
+      linear-gradient(135deg, {BRAND_DARK} 0%, {BRAND_GRAPHITE} 100%);
+    background-repeat: no-repeat, no-repeat;
+    background-position: right -34px center, 0 0;
+    background-size: 250px 250px, 100% 100%;
+  }}
+  .pod::before, .pod::after {{ content: ""; position: absolute; width: 16px; height: 16px; pointer-events: none; }}
+  .pod::before {{ top: -1px; left: -1px; border-top: 2px solid var(--brand); border-left: 2px solid var(--brand); border-top-left-radius: 6px; }}
+  .pod::after  {{ bottom: -1px; right: -1px; border-bottom: 2px solid var(--brand); border-right: 2px solid var(--brand); border-bottom-right-radius: 6px; }}
+  .vb-card::before {{ content: ""; position: absolute; top: 7px; right: 7px; width: 10px; height: 10px;
+    border-top: 1px solid var(--border-strong); border-right: 1px solid var(--border-strong); transition: border-color var(--dur-1) ease; pointer-events: none; }}
+  .vb-card:hover::before {{ border-color: var(--brand); }}
+
+  /* Texture: fine film grain over everything (static, GPU-cheap) */
+  [data-testid="stApp"]::after {{
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 2147483000; opacity: .045;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }}
+
+  /* Motion: live pulse, picks tape, bar growth, loading skeleton */
+  .live-dot {{ display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--brand);
+    margin-right: 7px; vertical-align: 1px; animation: livePulse 1.8s var(--ease-out) infinite; }}
+  @keyframes livePulse {{
+    0%   {{ box-shadow: 0 0 0 0 rgba(0,168,107,.55); }}
+    70%  {{ box-shadow: 0 0 0 8px rgba(0,168,107,0); }}
+    100% {{ box-shadow: 0 0 0 0 rgba(0,168,107,0); }}
+  }}
+  .tape {{ overflow: hidden; white-space: nowrap; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    background: linear-gradient(90deg, var(--surface), var(--surface-2), var(--surface)); margin: 30px 0 2px;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+            mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }}
+  .tape-track {{ display: inline-flex; animation: tapeMove 52s linear infinite; will-change: transform; }}
+  .tape:hover .tape-track {{ animation-play-state: paused; }}
+  .tape-item {{ display: inline-flex; align-items: center; gap: 8px; padding: 7px 22px; font-family: var(--font-data);
+    font-size: .72rem; color: var(--text-soft); border-right: 1px solid var(--border); }}
+  .tape-item b {{ color: var(--text); font-weight: 600; letter-spacing: .3px; text-transform: uppercase; }}
+  .tape-odds {{ color: var(--brand); font-weight: 700; }}
+  .tape-ev   {{ color: var(--brand-ink); }}
+  @keyframes tapeMove {{ from {{ transform: translateX(0); }} to {{ transform: translateX(-50%); }} }}
+  .pb-home, .pb-draw, .pb-away, .cpb-home, .cpb-draw, .cpb-away {{ transform-origin: left center; animation: barGrow .6s var(--ease-out) both; }}
+  @keyframes barGrow {{ from {{ transform: scaleX(0); opacity: .4; }} to {{ transform: scaleX(1); opacity: 1; }} }}
+  [data-testid="stSpinner"]::after {{
+    content: ""; display: block; height: 170px; margin-top: 14px; border-radius: var(--r-md); border: 1px solid var(--border);
+    background: linear-gradient(100deg, var(--surface) 30%, var(--surface-3) 50%, var(--surface) 70%);
+    background-size: 220% 100%; animation: skel 1.3s linear infinite;
+  }}
+  @keyframes skel {{ from {{ background-position: 120% 0; }} to {{ background-position: -120% 0; }} }}
+  .stButton > button:active {{ transform: scale(.97); }}
+
+  @media (prefers-reduced-motion: reduce) {{
+    *, *::before, *::after {{ animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }}
+    .tape-track {{ animation: none; }}
+    .tape {{ overflow-x: auto; }}
   }}
 </style>
 """, unsafe_allow_html=True)
@@ -2237,7 +2334,7 @@ def vb_card_html(vb, idx=0):
         f'<p class="vb-meta" style="margin:0 0 10px">{icon("calendar",12)} {_date} &nbsp;·&nbsp; Jornada {_md}</p>'
         f'<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px">'
         f'  <div>'
-        f'    <div style="font-size:1.15rem;font-weight:700;color: var(--text);font-family:\'Space Grotesk\',sans-serif;line-height:1.2">{_lbl}</div>'
+        f'    <div style="font-size:1.8rem;font-weight:800;color: var(--text);font-family:var(--font-display);text-transform:uppercase;letter-spacing:.5px;line-height:1.05">{_lbl}</div>'
         f'    <div style="margin-top:8px"><span class="conf-tag {_conf_css}">{CONF_ICON_SVG.get(_ck,"")} Confianza {_conf_label}</span></div>'
         f'    <div style="margin-top:8px" class="vb-ctx-row">{_hbadge} <span style="color:var(--text-dim);font-size:.75rem;align-self:center">vs</span> {_abadge}</div>'
         f'  </div>'
@@ -2406,13 +2503,28 @@ def tz_confluence_html(pct_h, pct_a, model_p):
         tone, ic, txt = "mid", icon("info", 16, BRAND_STEEL), f"Historial {hist:.0f}% · modelo {m:.0f}%: sin señal clara."
     return f'<div class="tz-conf {tone}">{ic}<span>{txt}</span></div>'
 
+def tape_html(vbs, limit=10):
+    """Cinta de picks en movimiento (estilo terminal): los de mayor EV."""
+    import math
+    if not vbs:
+        return ""
+    def short(n):
+        return _esc(str(n).replace(" AFC", "").replace(" FC", "").strip()[:18])
+    top = sorted(vbs, key=lambda x: x["ev"], reverse=True)[:limit]
+    items = "".join(
+        f'<span class="tape-item"><b>{short(v["home"])}</b> vs <b>{short(v["away"])}</b>'
+        f'<span>{_esc(str(v["label"]))}</span><span class="tape-odds">{v["bk_odds"]}</span>'
+        f'<span class="tape-ev">EV +{v["ev"]*100:.0f}%</span></span>' for v in top)
+    items = items * max(1, math.ceil(8 / len(top)))
+    return f'<div class="tape"><div class="tape-track">{items}{items}</div></div>'
+
 def pick_of_day_html(vb, is_today):
     """Tarjeta hero con el mejor pick (mayor EV con confianza alta del día)."""
     tag = "PICK DEL DÍA" if is_today else "PRÓXIMO PICK ESTRELLA"
     dot = {"high": BRAND_GREEN, "medium": "#a0aec0", "low": BRAND_AMBER}.get(vb["conf_key"], "#a0aec0")
     return (
         '<div class="pod">'
-        f'<div class="pod-tag">{icon("flame", 13, BRAND_GREEN)} {tag}</div>'
+        f'<div class="pod-tag"><span class="live-dot"></span>{tag}</div>'
         f'<div class="pod-match">{_esc(str(vb["home"]))} <span class="pod-vs">vs</span> {_esc(str(vb["away"]))}</div>'
         f'<div class="pod-sub">{icon("calendar", 12, "#94a3b8")} {fmt_match_dt(vb["date"])}</div>'
         '<div class="pod-row">'
@@ -2426,14 +2538,16 @@ def pick_of_day_html(vb, is_today):
 # MAIN
 # ═══════════════════════════════════════════════════════════
 def main():
+    # ── Picks tape (se llena cuando ya hay value bets calculados) ──
+    _tape_ph = st.empty()
     # ── Header ──────────────────────────────────────────────
     st.markdown(f"""
     <div class="stat-header">
-      <div class="stat-logo">{logo_img(56)}</div>
+      <div class="stat-logo">{logo_img(64)}</div>
       <div>
         <div class="stat-title">STATIUM</div>
         <div class="stat-tagline">Sports Intelligence. Predict The Edge.</div>
-        <div class="stat-subtitle">Detección de value bets · Modelo Poisson Calibrado · Contexto Competitivo · v3.0</div>
+        <div class="stat-subtitle">Detección de value bets · Modelo Poisson Calibrado · Contexto Competitivo · 2.0</div>
       </div>
     </div>
     <div class="grad-line"></div>
@@ -2774,6 +2888,8 @@ def main():
                                "cp":cp,"sp":sp,"sotp":sotp}
 
     all_vb.sort(key=lambda x: x["ev"], reverse=True)
+    if all_vb:
+        _tape_ph.markdown(tape_html(all_vb), unsafe_allow_html=True)
 
     # ── Sidebar – Part 2: Summary + Calendario ───────────────
     render_sidebar_summary(all_vb, lc, ev_min_pct)
@@ -3067,8 +3183,8 @@ def main():
                 st.markdown(
                     f'<div style="display:flex;align-items:baseline;justify-content:space-between;'
                     f'flex-wrap:wrap;gap:8px;margin:{"6" if gi==0 else "22"}px 0 10px">'
-                    f'<div style="font-size:1.05rem;font-weight:700;color: var(--text);'
-                    f'font-family:\'Space Grotesk\',sans-serif">⚽ {g_home} <span style="color:#94a3b8;font-weight:400">vs</span> {g_away}</div>'
+                    f'<div style="font-size:1.5rem;font-weight:800;color: var(--text);text-transform:uppercase;letter-spacing:.5px;'
+                    f'font-family:var(--font-display)">⚽ {g_home} <span style="color:#94a3b8;font-weight:400">vs</span> {g_away}</div>'
                     f'<div style="font-size:.74rem;color:#94a3b8;font-family:\'IBM Plex Mono\',monospace">'
                     f'{icon("calendar",12,"#94a3b8")} {g_dt_str} &nbsp;·&nbsp; {len(vbs)} pick(s) detectado(s)</div>'
                     f'</div>',
