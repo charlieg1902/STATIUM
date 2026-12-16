@@ -717,6 +717,139 @@ st.markdown(f"""
   .pc-bar i.b {{ background: #7b8696; }}
   .pc-bar i.c {{ background: {BRAND_GREEN}; }}
 
+  /* ═══════════ v4 — MINIMAL / HIGH IMPACT ═══════════
+     Principles: one typeface, one accent, hairlines instead of boxes,
+     huge numerals as the only "loud" element, generous whitespace. */
+  :root {{
+    --font-display: 'Space Grotesk', sans-serif;
+    --font-data: 'Space Grotesk', sans-serif;
+    --border: #ececec; --border-strong: #d8d8d8;
+    --surface-2: #f7f7f6; --surface-3: #eeeeec;
+    --text: #0a0a0a; --text-soft: #3d3d3d; --text-muted: #7a7a7a; --text-dim: #b0b0b0;
+    --r-sm: 8px; --r-md: 16px; --r-lg: 22px;
+  }}
+  html, body, [class*="css"] {{ -webkit-font-smoothing: antialiased; font-feature-settings: "tnum" 1, "ss01" 1; }}
+
+  /* remove decoration: halftone, grain, HUD corners, glow, hover jumps */
+  [data-testid="stMain"]::before, [data-testid="stApp"]::after,
+  .pod::before, .pod::after, .vb-card::before, .mh::after, .grad-line {{ display: none !important; content: none !important; }}
+  .live-dot {{ animation: none; box-shadow: none; }}
+  [data-testid="stAlert"]:hover, div[data-testid="stMetric"]:hover {{ transform: none; }}
+  [data-testid="stExpander"]:hover {{ box-shadow: none !important; border-color: var(--border-strong) !important; }}
+  .main .block-container {{ animation: none; }}
+  [data-testid="stMain"] > div:first-child {{ background: transparent !important; }}
+
+  .block-container {{ max-width: 1120px !important; padding-top: 3.2rem !important; }}
+
+  /* type: sentence-case, tight, heavy */
+  h1, h2, h3, h4 {{ text-transform: none !important; letter-spacing: -0.035em !important; font-weight: 700 !important; line-height: 1.05 !important; }}
+  h3 {{ font-size: 2.4rem !important; }}
+  h4 {{ font-size: 1.5rem !important; }}
+  .stat-title {{ font-size: 2.1rem; font-weight: 700; letter-spacing: -0.04em; text-transform: none; line-height: 1; }}
+  .stat-tagline {{ font-size: .7rem; letter-spacing: .16em; font-weight: 500; color: var(--text-muted); }}
+  .stat-subtitle {{ display: none; }}
+  .stat-header {{ padding: 6px 0 14px; }}
+
+  /* tabs: plain words, black underline */
+  [data-baseweb="tab-list"] {{ gap: 22px; border-bottom: 1px solid var(--border); }}
+  [data-baseweb="tab"] {{ padding: 10px 0 !important; }}
+  [data-baseweb="tab"] p {{ font-family: var(--font-ui) !important; font-size: .92rem !important; font-weight: 500 !important; text-transform: none; letter-spacing: -0.01em; color: var(--text-muted); }}
+  [data-baseweb="tab"][aria-selected="true"] p {{ color: var(--text) !important; font-weight: 600 !important; }}
+  [data-testid="stTabs"] button:hover {{ background: transparent !important; color: var(--text) !important; }}
+  [data-baseweb="tab-highlight"] {{ background: var(--text) !important; height: 2px !important; box-shadow: none !important; }}
+
+  /* buttons: sentence-case; primary = solid black */
+  .stButton > button, .stDownloadButton > button, [data-testid="stFormSubmitButton"] > button {{
+    font-family: var(--font-ui) !important; font-size: .86rem !important; font-weight: 500 !important;
+    letter-spacing: -0.005em; text-transform: none; box-shadow: none !important; padding: .55rem 1.3rem !important;
+    border: 1px solid var(--border-strong) !important; }}
+  .stButton > button:hover, .stDownloadButton > button:hover, [data-testid="stFormSubmitButton"] > button:hover {{
+    border-color: var(--text) !important; color: var(--text) !important; background: var(--surface) !important; box-shadow: none !important; }}
+  .stButton > button[kind="primary"], button[data-testid="stBaseButton-primary"], button[data-testid="stBaseButton-primaryFormSubmit"] {{
+    background: var(--text) !important; border-color: var(--text) !important; color: #fff !important; }}
+  .stButton > button[kind="primary"]:hover, button[data-testid="stBaseButton-primary"]:hover {{ background: #2a2a2a !important; border-color: #2a2a2a !important; color: #fff !important; }}
+
+  /* pills (period, scope…): quiet outline, selected = black */
+  [data-testid="stRadio"] label[data-baseweb="radio"], [data-testid="stRadio"] label[data-testid="stRadioOption"] {{
+    border-color: var(--border-strong); padding: 5px 16px !important; }}
+  [data-testid="stRadio"] label[data-baseweb="radio"]:hover, [data-testid="stRadio"] label[data-testid="stRadioOption"]:hover {{ border-color: var(--text); }}
+  [data-testid="stRadio"] label[data-baseweb="radio"]:has(input:checked),
+  [data-testid="stRadio"] label[data-testid="stRadioOption"][data-selected="true"],
+  [data-testid="stRadio"] label[data-testid="stRadioOption"]:has(input:checked) {{ background: var(--text); border-color: var(--text); }}
+  [data-testid="stRadio"] label[data-baseweb="radio"]:has(input:checked) p,
+  [data-testid="stRadio"] label[data-testid="stRadioOption"][data-selected="true"] p,
+  [data-testid="stRadio"] label[data-testid="stRadioOption"]:has(input:checked) p {{ color: #fff !important; font-weight: 500; }}
+
+  /* sidebar: same canvas as the page, hairline divider */
+  [data-testid="stSidebar"] {{ background: #fafaf9 !important; border-right: 1px solid var(--border); }}
+
+  /* picks tape: hairline text strip, no ink block */
+  .tape {{ background: transparent !important; border: 0 !important; border-bottom: 1px solid var(--border) !important; border-radius: 0 !important; margin: 0 0 6px; }}
+  .tape-item {{ color: var(--text-muted); border-right: 0; font-family: var(--font-ui); font-size: .78rem; padding: 8px 20px; }}
+  .tape-item b {{ color: var(--text); text-transform: none; letter-spacing: 0; font-weight: 600; }}
+  .tape-odds {{ color: var(--text) !important; font-weight: 700; }}
+  .tape-ev {{ color: var(--brand-ink) !important; }}
+
+  /* HERO — the one loud element: solid black, giant numerals */
+  .pod {{ background: #0a0a0a !important; background-image: none !important; border: 0; border-radius: var(--r-lg); padding: 30px 32px; margin: 0 0 18px; }}
+  .pod-tag {{ font-family: var(--font-ui); font-size: .72rem; letter-spacing: .14em; font-weight: 500; color: #8a8a8a; }}
+  .pod-match {{ font-size: 1.05rem; font-weight: 500; text-transform: none; letter-spacing: -0.01em; color: #bdbdbd; margin-top: 10px; line-height: 1.2; }}
+  .pod-market {{ font-size: 3.6rem; font-weight: 700; text-transform: none; letter-spacing: -0.045em; line-height: .98; color: #fff; }}
+  .pod-meta, .pod-sub {{ font-family: var(--font-ui); font-size: .82rem; color: #8a8a8a; }}
+  .pod-odds {{ border: 0; padding: 0; text-align: right; }}
+  .pod-odds-lbl {{ font-family: var(--font-ui); font-size: .72rem; letter-spacing: .1em; color: #8a8a8a; }}
+  .pod-odds-num {{ font-size: 5.6rem; font-weight: 700; letter-spacing: -0.06em; color: #2bd48f; line-height: .9; }}
+
+  /* radar + generic panels: no shadow, hairline */
+  .radar, .stat-card {{ box-shadow: none; border: 1px solid var(--border); border-top: 1px solid var(--border); border-radius: var(--r-md); }}
+  .rd-tag {{ font-family: var(--font-ui); letter-spacing: .12em; font-weight: 500; }}
+  .rd-big span {{ font-size: 4.6rem; font-weight: 700; letter-spacing: -0.06em; }}
+  .rd-kpis b {{ font-weight: 700; letter-spacing: -0.03em; color: var(--text); }}
+  .rd-kpis span, .rd-row, .rd-big small {{ font-family: var(--font-ui); }}
+  .rd-bar i {{ background: var(--text) !important; }}
+
+  /* match header: just a title and a hairline */
+  .mh {{ margin: 38px 0 14px; padding: 0 0 12px; border-bottom: 1px solid var(--border); }}
+  .mh-teams {{ font-size: 1.5rem; font-weight: 700; text-transform: none; letter-spacing: -0.03em; }}
+  .mh-teams span {{ font-weight: 400; font-size: 1rem; }}
+  .mh-chip {{ background: transparent; border: 0; padding: 0 0 0 10px; font-family: var(--font-ui); font-size: .78rem; color: var(--text-muted); }}
+  .mh-chip.hi {{ background: transparent; border: 0; color: var(--brand-ink); font-weight: 600; }}
+
+  /* pick cards: white, hairline, big numeral — no colour rails */
+  [data-testid="stMain"] .vb-card, [data-testid="stMain"] .vb-card-high, [data-testid="stMain"] .vb-card-medium, [data-testid="stMain"] .vb-card-low {{
+    background: var(--surface); border: 1px solid var(--border) !important; border-left: 1px solid var(--border) !important;
+    border-radius: var(--r-md); padding: 22px 24px; box-shadow: none !important; opacity: 1 !important;
+    transition: border-color var(--dur-2) ease, transform var(--dur-2) var(--ease-out); }}
+  [data-testid="stMain"] .vb-card:hover {{ border-color: var(--text) !important; transform: translateY(-2px); }}
+  .vb-mkt {{ font-size: 1.55rem; font-weight: 700; text-transform: none; letter-spacing: -0.035em; }}
+  .vb-odds-hero {{ background: transparent !important; border: 0 !important; padding: 0; min-width: 0; text-align: right; }}
+  .vb-odds-num {{ font-size: 3.4rem !important; font-weight: 700; letter-spacing: -0.06em; color: var(--text) !important; }}
+  .vb-odds-lbl, .vb-ev-sub, .vb-bk-tag {{ font-family: var(--font-ui); color: var(--text-muted) !important; }}
+  .vb-odds-lbl {{ letter-spacing: .1em; }}
+  .vb-ev-sub {{ color: var(--brand-ink) !important; font-weight: 600; }}
+  .vb-chip {{ background: transparent; border: 0; border-radius: 0; padding: 0 12px 0 0; font-family: var(--font-ui); font-size: .78rem; color: var(--text-muted); }}
+  .vb-chip b {{ color: var(--text); font-weight: 600; }}
+  .ev-pill, .conf-tag, .ctx-badge {{ font-family: var(--font-ui); border-radius: 999px; }}
+
+  /* probability comparison: monochrome, accent only for STATIUM */
+  .pc-row {{ font-family: var(--font-ui); font-size: .76rem; }}
+  .pc-bar {{ height: 4px; }}
+  .pc-bar i.a {{ background: #d6d6d4; }}
+  .pc-bar i.b {{ background: #8c8c8a; }}
+  .pc-bar i.c {{ background: var(--text); }}
+
+  /* data, forms, expanders: flatter */
+  [data-testid="stExpander"] {{ border: 1px solid var(--border) !important; border-radius: var(--r-md) !important; box-shadow: none !important; background: transparent; }}
+  [data-baseweb="select"] > div, .stTextInput input, .stNumberInput input {{ border-radius: 12px !important; border-color: var(--border-strong) !important; }}
+  [data-baseweb="select"] > div:focus-within, .stTextInput input:focus {{ border-color: var(--text) !important; box-shadow: 0 0 0 3px rgba(10,10,10,.08) !important; }}
+  .empty {{ background: transparent; border-radius: var(--r-md); }}
+  .empty-t {{ text-transform: none; letter-spacing: -0.03em; font-weight: 700; }}
+  .hit-team {{ text-transform: none; letter-spacing: -0.03em; }}
+  .hit-pct {{ font-weight: 700; letter-spacing: -0.05em; }}
+  .hit-val {{ font-weight: 700; }}
+  .hit-card {{ border-radius: 12px; }}
+  .footer {{ border-top: 1px solid var(--border); color: var(--text-muted); }}
+
   @media (prefers-reduced-motion: reduce) {{
     *, *::before, *::after {{ animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }}
     .tape-track {{ animation: none; }}
