@@ -653,7 +653,7 @@ st.markdown(f"""
   .rd-kpis b {{ display: block; font-family: var(--font-display); font-weight: 800; font-size: 1.7rem; color: var(--brand-ink); line-height: 1; }}
   .rd-kpis span {{ font-family: var(--font-data); font-size: .62rem; letter-spacing: .8px; text-transform: uppercase; color: var(--text-muted); }}
   .rd-row {{ display: flex; align-items: center; gap: 10px; margin: 6px 0; font-family: var(--font-data); font-size: .72rem; color: var(--text-soft); }}
-  .rd-lbl {{ width: 44px; }}
+  .rd-lbl {{ width: 74px; }}
   .rd-bar {{ flex: 1; height: 6px; background: var(--surface-3); border-radius: 99px; overflow: hidden; }}
   .rd-bar i {{ display: block; height: 100%; border-radius: 99px; transform-origin: left; animation: barGrow .7s var(--ease-out) both; }}
   .rd-n {{ width: 20px; text-align: right; font-weight: 700; color: var(--text); }}
@@ -681,6 +681,41 @@ st.markdown(f"""
     background: var(--surface-2); margin: 10px 0; }}
   .empty-t {{ font-family: var(--font-display); font-weight: 800; font-size: 1.7rem; text-transform: uppercase; letter-spacing: .5px; color: var(--text); margin-top: 8px; }}
   .empty-s {{ font-family: var(--font-ui); font-size: .88rem; color: var(--text-muted); margin-top: 4px; }}
+
+  /* ═══════════ v3: button rebrand, probability comparison, trust ═══════════ */
+  .stButton > button, .stDownloadButton > button, [data-testid="stFormSubmitButton"] > button {{
+    font-family: var(--font-data) !important; font-size: .74rem !important; font-weight: 600 !important;
+    letter-spacing: .9px; text-transform: uppercase; border-radius: 999px !important; padding: .5rem 1.15rem !important;
+    border: 1px solid var(--border-strong) !important; background: var(--surface) !important; color: var(--text) !important;
+    box-shadow: 0 1px 0 rgba(16,24,40,.04) !important; transform: none !important;
+    transition: background var(--dur-1) ease, border-color var(--dur-1) ease, color var(--dur-1) ease, box-shadow var(--dur-1) ease !important;
+  }}
+  .stButton > button:hover, .stDownloadButton > button:hover, [data-testid="stFormSubmitButton"] > button:hover {{
+    border-color: var(--brand) !important; color: var(--brand-ink) !important; background: rgba(0,168,107,.07) !important;
+    box-shadow: 0 0 0 3px rgba(0,168,107,.12) !important; transform: none !important;
+  }}
+  .stButton > button:active, .stDownloadButton > button:active {{ transform: scale(.97) !important; }}
+  .stButton > button:focus-visible, .stDownloadButton > button:focus-visible {{ outline: 2px solid rgba(0,168,107,.55) !important; outline-offset: 2px; }}
+  .stButton > button[kind="primary"], [data-testid="stFormSubmitButton"] > button[kind="primaryFormSubmit"],
+  button[data-testid="stBaseButton-primary"], button[data-testid="stBaseButton-primaryFormSubmit"] {{
+    background: {BRAND_DARK} !important; border-color: {BRAND_DARK} !important; color: #ffffff !important;
+  }}
+  .stButton > button[kind="primary"]:hover, button[data-testid="stBaseButton-primary"]:hover,
+  button[data-testid="stBaseButton-primaryFormSubmit"]:hover {{
+    background: var(--brand) !important; border-color: var(--brand) !important; color: #ffffff !important;
+  }}
+  .stButton > button:disabled, .stDownloadButton > button:disabled {{ opacity: .45 !important; cursor: not-allowed; }}
+  .stButton > button p, .stDownloadButton > button p {{ font-family: inherit !important; font-size: inherit !important; font-weight: inherit !important; letter-spacing: inherit; }}
+
+  .pc {{ margin-top: 12px; display: grid; gap: 5px; }}
+  .pc-row {{ display: grid; grid-template-columns: 78px 1fr 36px; align-items: center; gap: 10px;
+    font-family: var(--font-data); font-size: .70rem; color: var(--text-muted); }}
+  .pc-row b {{ color: var(--text); text-align: right; font-weight: 700; }}
+  .pc-bar {{ height: 7px; background: var(--surface-3); border-radius: 99px; overflow: hidden; }}
+  .pc-bar i {{ display: block; height: 100%; border-radius: 99px; transform-origin: left; animation: barGrow .6s var(--ease-out) both; }}
+  .pc-bar i.a {{ background: #b6c0cc; }}
+  .pc-bar i.b {{ background: #7b8696; }}
+  .pc-bar i.c {{ background: {BRAND_GREEN}; }}
 
   @media (prefers-reduced-motion: reduce) {{
     *, *::before, *::after {{ animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }}
@@ -1654,17 +1689,75 @@ def best_odds_for(om):
                         elif nm == "under": _upd(uk, pr)
     return best, best_bk
 
-def kelly_criterion(model_p, bk_odds, fraction=0.25):
+def kelly_criterion(model_p, bk_odds, fraction=0.25, cap=2.0):
+    """Stake sugerido (% del bankroll): Kelly fraccionado y con tope, porque las probabilidades son estimaciones."""
     b = bk_odds - 1
     q = 1 - model_p
     k = (model_p * b - q) / b
-    return round(max(0.0, k) * fraction * 100, 1)
+    return round(min(max(0.0, k) * fraction * 100, cap), 1)
 
-def conf_info(edge):
-    # Mayor edge = más valor detectado = mayor confianza
-    if   edge>=0.12: return "Alta",  "high",  "🟢","ev-high","conf-high"
-    elif edge>=0.07: return "Media", "medium","🟡","ev-medium","conf-medium"
-    else:            return "Baja",  "low",   "🟠","ev-low","conf-low"
+# Probabilidad mostrada = mezcla de modelo y consenso de casas. Backtest Premier 2022-26 (1.644 partidos,
+# predicciones fuera de muestra): el modelo puro sobreestimaba aciertos (44% vs 36% real) y rendía ROI -1,5%;
+# con 25% modelo / 75% mercado los números quedan calibrados y el ROI ~ 0 (sin ventaja demostrada).
+BLEND_W = 0.25
+SIGNAL_MODERATE_PP = 12   # el modelo difiere del mercado entre 12 y 24 pp: señal moderada
+SIGNAL_ALERT_PP    = 24   # >= 24 pp: discrepancia alta (históricamente rinde peor: suele ser error del modelo)
+
+def signal_info(diff_pp):
+    """Señal según cuánto discrepa el modelo puro del consenso de casas (pp). Mismas claves de color que antes."""
+    if diff_pp >= SIGNAL_ALERT_PP:
+        return "Discrepancia alta", "low",    "🟠", "ev-low",    "conf-low"
+    if diff_pp >= SIGNAL_MODERATE_PP:
+        return "Señal moderada",    "high",   "🟢", "ev-high",   "conf-high"
+    return "Marginal",              "medium", "🟡", "ev-medium", "conf-medium"
+
+def _devig(prices):
+    inv = [1.0 / p for p in prices]
+    t = sum(inv)
+    return [x / t for x in inv]
+
+def market_consensus(om):
+    """Consenso de casas: probabilidades sin margen promediadas. Devuelve {clave: (prob, n_casas)}."""
+    if not om:
+        return {}
+    ht, at = om.get("home_team", ""), om.get("away_team", "")
+    acc = {}
+    def push(keys, prices):
+        if len(prices) == len(keys) and all(p and p > 1.0 for p in prices):
+            for k, pr in zip(keys, _devig(prices)):
+                acc.setdefault(k, []).append(pr)
+    line_map = {1.5: ("o15", "u15"), 2.5: ("o25", "u25"), 3.5: ("o35", "u35"),
+                8.5: ("c85", "uc85"), 9.5: ("c95", "uc95"), 10.5: ("c105", "uc105"), 11.5: ("c115", "uc115")}
+    for bk in om.get("bookmakers", []):
+        for mkt in bk.get("markets", []):
+            key = mkt.get("key")
+            if key == "h2h":
+                d = {}
+                for oc in mkt.get("outcomes", []):
+                    pr, n = float(oc.get("price", 0)), oc.get("name", "")
+                    if _sim(n, ht) > 0.7:      d["h2h_1"] = pr
+                    elif _sim(n, at) > 0.7:    d["h2h_2"] = pr
+                    elif "draw" in n.lower():  d["h2h_x"] = pr
+                push(["h2h_1", "h2h_x", "h2h_2"], [d.get("h2h_1"), d.get("h2h_x"), d.get("h2h_2")]) if len(d) == 3 else None
+            elif key in ("totals", "bookie_corners", "corners", "total_corners"):
+                lines = {}
+                for oc in mkt.get("outcomes", []):
+                    pt, pr, nm = float(oc.get("point", 0)), float(oc.get("price", 0)), oc.get("name", "").lower()
+                    if pt in line_map and nm in ("over", "under"):
+                        lines.setdefault(pt, {})[nm] = pr
+                for pt, sides in lines.items():
+                    if len(sides) == 2:
+                        ok, uk = line_map[pt]
+                        push([ok, uk], [sides["over"], sides["under"]])
+            elif key in ("btts", "both_teams_to_score"):
+                d = {}
+                for oc in mkt.get("outcomes", []):
+                    nm, pr = oc.get("name", "").lower(), float(oc.get("price", 0))
+                    if "yes" in nm: d["btts_yes"] = pr
+                    elif "no" in nm: d["btts_no"] = pr
+                if len(d) == 2:
+                    push(["btts_yes", "btts_no"], [d["btts_yes"], d["btts_no"]])
+    return {k: (sum(v) / len(v), len(v)) for k, v in acc.items()}
 
 # SVG equivalents of conf_icon, for HTML-rendered contexts (cards). Native
 # Streamlit widgets (st.expander, st.success) keep the emoji — they can't
@@ -1688,7 +1781,7 @@ def _alert_html_icon(text):
             return icon(iname, 13, color) + " " + text[len(emo):].lstrip()
     return text
 
-def detect_value_bets(probs, bk, home_name, away_name, ev_threshold, corner_probs=None, bk_names=None):
+def detect_value_bets(probs, bk, home_name, away_name, ev_threshold, corner_probs=None, bk_names=None, cons=None):
     if not probs: return []
     bk_names = bk_names or {}
     mkt_to_key = {
@@ -1723,19 +1816,28 @@ def detect_value_bets(probs, bk, home_name, away_name, ev_threshold, corner_prob
             ("Córners -11.5", corner_probs.get("u11_5", 0), bk["uc115"]),
         ]
     found=[]
+    cons = cons or {}
     for label,model_p,bk_odd in checks:
+        key = mkt_to_key.get(label, "")
+        mk = cons.get(key)
+        if not mk: continue                       # sin consenso de casas no hay forma de validar el pick
+        p_mkt, n_books = mk
         if bk_odd<MIN_ODDS or bk_odd>MAX_ODDS: continue
-        ev=model_p*bk_odd-1
+        p_adj = BLEND_W*model_p + (1-BLEND_W)*p_mkt
+        ev=p_adj*bk_odd-1
         if ev<ev_threshold: continue
-        implied=1/bk_odd; edge=model_p-implied
+        implied=1/bk_odd; edge=p_adj-implied
         if edge>MAX_EDGE: continue
-        cl,ck,ci,ev_css,conf_css=conf_info(edge)
-        bk_source = bk_names.get(mkt_to_key.get(label,""), "")
-        found.append({"label":label,"model_p":round(model_p,4),"implied":round(implied,4),
+        diff_pp = abs(model_p-p_mkt)*100
+        cl,ck,ci,ev_css,conf_css=signal_info(diff_pp)
+        bk_source = bk_names.get(key, "")
+        found.append({"label":label,"model_p":round(p_adj,4),"p_raw":round(model_p,4),"p_mkt":round(p_mkt,4),
+                      "n_books":n_books,"diff_pp":round(diff_pp,1),
+                      "implied":round(implied,4),
                       "edge":round(edge,4),"bk_odds":bk_odd,"ev":round(ev,4),
                       "conf_label":cl,"conf_key":ck,"conf_icon":ci,
                       "ev_css":ev_css,"conf_css":conf_css,
-                      "kelly":kelly_criterion(model_p, bk_odd),
+                      "kelly":kelly_criterion(p_adj, bk_odd),
                       "home":home_name,"away":away_name,
                       "bookmaker": bk_source})
     return found
@@ -2123,187 +2225,128 @@ def _sidebar_cal_html(year, month, match_counts: dict, selected_date_str=None):
 # ═══════════════════════════════════════════════════════════
 # ANÁLISIS DE PICK ("¿Por qué este pick?")
 # ═══════════════════════════════════════════════════════════
+BACKTEST_DATE = "16/12/2026"
+
+GUIDE_MD = """
+**Cómo leer un pick en 3 pasos**
+1. **Elige un partido** de la lista (ordenados por valor).
+2. **Compara las tres barras de probabilidad**: lo que paga la cuota, lo que opinan las casas y lo que estima STATIUM.
+3. **Revisa la señal y el contexto** antes de decidir: te avisan de lo que un modelo estadístico no puede ver.
+
+| Término | Qué significa |
+|---|---|
+| **Prob. ajustada** | Mezcla de 25% modelo STATIUM y 75% consenso de casas. Es la que usamos para calcular el valor. |
+| **Valor (EV)** | Ganancia media esperada por unidad apostada si la prob. ajustada es correcta. |
+| **Señal** | Cuánto discrepa el modelo puro del mercado: *Marginal* (< 12 pp), *Señal moderada* (12–24 pp), *Discrepancia alta* (≥ 24 pp). |
+| **Stake sugerido** | ¼ de Kelly con tope del 2% del bankroll (las probabilidades son estimaciones). |
+
+*Estadística, no garantía. Juega con responsabilidad.*
+"""
+
+TRUST_MD = f"""
+**¿Funciona el modelo?** Lo probamos con datos reales: 1.644 partidos de la Premier League (2022–2026), prediciendo cada jornada solo con información anterior (backtest del {BACKTEST_DATE}).
+
+| Prueba | Resultado |
+|---|---|
+| Calidad de predicción 1X2 (log loss, menor es mejor) | Modelo 1,01 · Mercado 0,95 → **el mercado predice mejor** |
+| Picks del modelo puro (valor > 0, mejor cuota) | ROI −1,5% · rango plausible −6,4% / +4,1% |
+| Picks STATIUM (prob. ajustada, valor ≥ 3%) | ROI +0,8% · rango plausible −6,0% / +7,3% |
+| Aciertos esperados vs. reales (ajustada) | 36,7% vs. 33,6% |
+
+**Qué significa:** no hemos demostrado una ventaja estadística sobre el mercado. Por eso STATIUM ajusta sus probabilidades hacia el consenso de las casas, limita el stake sugerido y avisa cuando el modelo discrepa demasiado. Úsalo para **comparar y entender** cada partido, no como promesa de ganancias.
+"""
+
+def _market_title(label, home, away):
+    import re
+    fixed = {"1 Local": f"Victoria de {home}", "X Empate": "Empate", "2 Visitante": f"Victoria de {away}",
+             "BTTS Sí": "Ambos equipos anotan", "BTTS No": "No anotan ambos equipos"}
+    if label in fixed:
+        return fixed[label]
+    m = re.search(r"(\d+\.\d)", label)
+    ln = m.group(1) if m else ""
+    if label.startswith("Over"):      return f"Más de {ln} goles"
+    if label.startswith("Under"):     return f"Menos de {ln} goles"
+    if label.startswith("Córners +"): return f"Más de {ln} córners"
+    if label.startswith("Córners -"): return f"Menos de {ln} córners"
+    return label
+
 def generate_analysis(vb, ratings):
-    """Genera explicación textual en Markdown del razonamiento del modelo para un pick."""
-    label    = vb["label"]
-    p        = vb.get("probs")
-    hr       = ratings.get(vb.get("home_id"), {})
-    ar       = ratings.get(vb.get("away_id"), {})
-    home     = vb["home"]
-    away     = vb["away"]
-    model_p  = vb["model_p"] * 100
-    impl_p   = vb["implied"] * 100
-    edge_pp  = vb["edge"] * 100
-    bk_odd   = vb["bk_odds"]
-    fair     = round(1 / vb["model_p"], 2) if vb["model_p"] > 0 else 99
+    """Explicación breve y honesta de un pick: lectura de precio, por qué, riesgos y veredicto."""
+    import re
+    label, home, away = vb["label"], vb["home"], vb["away"]
+    p = vb.get("probs") or {}
+    hr, ar = ratings.get(vb.get("home_id"), {}), ratings.get(vb.get("away_id"), {})
+    adj, raw = vb["model_p"] * 100, vb.get("p_raw", vb["model_p"]) * 100
+    mkt = vb.get("p_mkt")
+    impl, odd = vb["implied"] * 100, vb["bk_odds"]
+    fair = round(1 / vb["model_p"], 2) if vb["model_p"] > 0 else 99
+    lam_h, lam_a = p.get("lam_h", 1.35), p.get("lam_a", 1.10)
+    xg = round(lam_h + lam_a, 2)
+    att_h, att_a = hr.get("att_h", 1.0), ar.get("att_a", 1.0)
+    def_h, def_a = hr.get("def_h", 1.0), ar.get("def_a", 1.0)
+    n_h, n_a = hr.get("n_eff", 0), ar.get("n_eff", 0)
+    key = vb.get("conf_key", "medium")
 
-    att_h = hr.get("att_h", 1.0)
-    att_a = ar.get("att_a", 1.0)
-    def_h = hr.get("def_h", 1.0)
-    def_a = ar.get("def_a", 1.0)
-    gs_h  = hr.get("gs_avg", 1.35)
-    gs_a  = ar.get("gs_avg", 1.10)
-    gc_h  = hr.get("gc_avg", 1.10)
-    gc_a  = ar.get("gc_avg", 1.35)
-    n_h   = hr.get("n_eff", 0)
-    n_a   = ar.get("n_eff", 0)
+    def att(v):
+        return "muy superior" if v > 1.20 else "superior" if v > 1.07 else "promedio" if v >= 0.95 else "inferior" if v >= 0.85 else "muy inferior"
+    def dfn(v):
+        return "muy sólida" if v < 0.88 else "sólida" if v < 0.97 else "promedio" if v <= 1.05 else "porosa" if v <= 1.15 else "muy porosa"
 
-    lam_h = p["lam_h"] if p else 1.35
-    lam_a = p["lam_a"] if p else 1.10
-    xg_total = round(lam_h + lam_a, 2)
+    out = [f"#### {_market_title(label, home, away)}"]
+    # 1) Lectura de precio
+    consensus = (f"El consenso de **{vb.get('n_books', 0)} casas** la ve en **{mkt*100:.1f}%**; " if mkt is not None else "")
+    out.append(f"**Lectura de precio.** La cuota `{odd}` ({vb.get('bookmaker') or 'mejor casa'}) paga como si la probabilidad fuera **{impl:.1f}%**. "
+               f"{consensus}STATIUM, ya ajustada, la estima en **{adj:.1f}%** (modelo puro: {raw:.1f}%). Cuota justa según STATIUM: `{fair}`.")
 
-    def rating_desc(val, low_is_good=False):
-        if low_is_good:
-            if val < 0.88: return "muy sólido ✅"
-            elif val < 0.97: return "sólido ✅"
-            elif val <= 1.05: return "promedio ➡️"
-            elif val <= 1.15: return "poroso ⚠️"
-            else: return "muy poroso 🔴"
-        else:
-            if val > 1.20: return "muy superior 🔥"
-            elif val > 1.07: return "superior 📈"
-            elif val >= 0.95: return "promedio ➡️"
-            elif val >= 0.85: return "inferior 📉"
-            else: return "muy inferior 🔴"
-
-    # Fuentes de datos (para selecciones)
-    h_srcs = ", ".join(hr.get("src_labels", [])) or "datos de liga"
-    a_srcs = ", ".join(ar.get("src_labels", [])) or "datos de liga"
-    is_intl = bool(hr.get("src_labels"))
-
-    def sample_note(n_eff, srcs=""):
-        src_txt = f" · Fuentes: *{srcs}*" if srcs else ""
-        if n_eff < 5:
-            return f"⚠️ muestra muy pequeña ({n_eff:.1f} partidos efectivos) — rating fuertemente ajustado al promedio.{src_txt}"
-        elif n_eff < 12:
-            return f"muestra moderada ({n_eff:.1f} partidos efectivos).{src_txt}"
-        else:
-            return f"muestra sólida ({n_eff:.1f} partidos efectivos).{src_txt}"
-
-    lines = []
-
-    # ── Market-specific reasoning ──────────────────────────
-    ref = "torneo" if is_intl else "liga"
-
+    # 2) Por qué se inclina (2 puntos máx.)
+    why = []
+    m = re.search(r"(\d+\.\d)", label)
+    ln = float(m.group(1)) if m else None
     if label == "1 Local":
-        lines.append(f"#### 🏠 Análisis: Victoria de {home}")
-        lines.append(
-            f"**Ataque local de {home}:** `{att_h:.3f}x` la media de {ref} — {rating_desc(att_h)}. "
-            f"Promedia **{gs_h:.2f} goles/partido** en casa."
-        )
-        lines.append(
-            f"**Defensa visitante de {away}:** `{def_a:.3f}x` la media — {rating_desc(def_a, low_is_good=True)}. "
-            f"Concede **{gc_a:.2f} goles/partido** como visitante."
-        )
-        lines.append(
-            f"**xG esperados:** {home} generará ~**{lam_h}** goles vs ~**{lam_a}** de {away}. "
-            f"El modelo favorece al local con ventaja de **{round(lam_h-lam_a, 2):+.2f} xG**."
-        )
-
+        why.append(f"Ataque de {home} en casa **{att(att_h)}** frente a una defensa visitante **{dfn(def_a)}**.")
     elif label == "2 Visitante":
-        lines.append(f"#### ✈️ Análisis: Victoria de {away}")
-        lines.append(
-            f"**Ataque visitante de {away}:** `{att_a:.3f}x` la media de liga — {rating_desc(att_a)}. "
-            f"Promedia **{gs_a:.2f} goles/partido** fuera de casa."
-        )
-        lines.append(
-            f"**Defensa local de {home}:** `{def_h:.3f}x` la media — {rating_desc(def_h, low_is_good=True)}. "
-            f"Concede **{gc_h:.2f} goles/partido** en casa."
-        )
-        lines.append(
-            f"**xG esperados:** {away} generará ~**{lam_a}** goles fuera vs ~**{lam_h}** del local. "
-            f"El modelo da ventaja al visitante de **{round(lam_a-lam_h, 2):+.2f} xG**."
-        )
-
+        why.append(f"Ataque de {away} fuera **{att(att_a)}** frente a una defensa local **{dfn(def_h)}**.")
     elif label == "X Empate":
-        balance = abs(lam_h - lam_a)
-        bal_desc = "muy equilibrado ⚖️" if balance < 0.25 else ("equilibrado" if balance < 0.50 else "con ligero desequilibrio")
-        lines.append(f"#### ⚖️ Análisis: Empate")
-        lines.append(
-            f"**Equilibrio de fuerzas:** xG {home} **{lam_h}** vs {away} **{lam_a}** — {bal_desc} "
-            f"(diferencia de {balance:.2f} goles esperados)."
-        )
-        lines.append(
-            f"**Defensa local {home}:** `{def_h:.3f}x` — {rating_desc(def_h, low_is_good=True)}. "
-            f"**Defensa visit. {away}:** `{def_a:.3f}x` — {rating_desc(def_a, low_is_good=True)}."
-        )
-        lines.append(
-            f"**xG total:** {xg_total} goles esperados — "
-            f"{'partidos de bajo marcador favorecen el empate en distribución Poisson.' if xg_total < 2.4 else 'la similitud de las fuerzas aumenta la probabilidad de empate.'}"
-        )
-
-    elif label == "Over 2.5":
-        lines.append(f"#### ⚽ Análisis: Over 2.5 goles")
-        lines.append(
-            f"**xG combinados:** {lam_h} + {lam_a} = **{xg_total}** goles esperados — "
-            f"{'muy por encima del umbral 2.5 ✅' if xg_total > 3.2 else 'por encima del umbral 2.5 ✅' if xg_total > 2.5 else 'cerca del umbral ⚠️'}."
-        )
-        lines.append(
-            f"**Potencia ofensiva {home}:** `{att_h:.3f}x` en casa — {rating_desc(att_h)}, {gs_h:.2f} goles/pj."
-        )
-        lines.append(
-            f"**Potencia ofensiva {away}:** `{att_a:.3f}x` fuera — {rating_desc(att_a)}, {gs_a:.2f} goles/pj."
-        )
-
-    elif label == "Under 2.5":
-        lines.append(f"#### 🛡️ Análisis: Under 2.5 goles")
-        lines.append(
-            f"**xG combinados:** {lam_h} + {lam_a} = **{xg_total}** goles esperados — "
-            f"{'claramente bajo el umbral 2.5 ✅' if xg_total < 2.0 else 'por debajo del umbral 2.5 ✅' if xg_total < 2.5 else 'cerca del umbral ⚠️ — la distribución Poisson da valor al Under.'}."
-        )
-        lines.append(
-            f"**Defensa local {home}:** `{def_h:.3f}x` — {rating_desc(def_h, low_is_good=True)}, concede {gc_h:.2f} goles/pj."
-        )
-        lines.append(
-            f"**Defensa visit. {away}:** `{def_a:.3f}x` — {rating_desc(def_a, low_is_good=True)}, concede {gc_a:.2f} goles/pj."
-        )
-
-    # ── Veredicto estadístico ──────────────────────────────
-    lines.append(
-        f"**📊 Veredicto del modelo:** Probabilidad estimada **{model_p:.1f}%** "
-        f"(cuota justa `{fair}`) vs cuota de mercado `{bk_odd}` (implícita {impl_p:.1f}%). "
-        f"El mercado subestima esta probabilidad en **+{edge_pp:.1f} pp**."
-    )
-
-    # ── Calidad de datos ──────────────────────────────────
-    n_h2h = p.get("n_h2h", 0) if p else 0
-    h2h_note = (
-        f" · **{n_h2h} H2H directos** incorporados al modelo (peso {min(30, n_h2h*5):.0f}%)."
-        if n_h2h >= 2 else " · Sin historial H2H directo disponible."
-    )
-    lines.append(
-        f"**🔬 Calidad de datos:** {home} — {sample_note(n_h, h_srcs)}  "
-        f"{away} — {sample_note(n_a, a_srcs)}{h2h_note}"
-    )
-
-    # ── Contexto motivacional ─────────────────────────────
-    home_ctx = vb.get("home_ctx", {})
-    away_ctx = vb.get("away_ctx", {})
-    if home_ctx.get("dead") or away_ctx.get("dead"):
-        who = "Local" if home_ctx.get("dead") else "Visitante"
-        lines.append(
-            f"**⚠️ Riesgo motivacional:** {who} en zona sin motivación — "
-            f"posibles rotaciones que el modelo estadístico no puede anticipar. Considera reducir stake."
-        )
-
-    # ── Probabilidades adicionales del partido ────────────
+        why.append(f"Partido equilibrado en goles esperados ({abs(lam_h - lam_a):.2f} de diferencia).")
+    elif label.startswith(("Over", "Under")) and ln is not None:
+        why.append(f"El modelo espera **{xg}** goles en total frente a la línea de **{ln}**.")
+    elif label.startswith("BTTS"):
+        why.append(f"El modelo da **{p.get('btts', 0)*100:.0f}%** a que ambos anoten (ataques {att(att_h)} / {att(att_a)}).")
+    elif label.startswith("Córners") and vb.get("corner_probs"):
+        why.append(f"El modelo espera **{vb['corner_probs']['lam_total']}** córners en total.")
     if p:
-        o25_pct  = p["over25"] * 100
-        btts_pct = p["btts"]   * 100
-        lines.append(
-            f"**📐 Contexto del partido:** Over 2.5 → {o25_pct:.0f}% · "
-            f"BTTS → {btts_pct:.0f}% · xG local {lam_h} · xG visit. {lam_a}"
-        )
+        why.append(f"Goles esperados del modelo: {home} **{lam_h}** · {away} **{lam_a}**.")
+    if why:
+        out.append("**Por qué el modelo se inclina.** " + " ".join(why))
 
-    # ── CLV ───────────────────────────────────────────────
-    lines.append("---")
-    lines.append(
-        f"*💡 **CLV Tracking:** Anota esta cuota (`{bk_odd}`). Si la cuota de cierre el día del partido "
-        f"es inferior, confirma que el modelo identificó valor real. El CLV a largo plazo es el mejor "
-        f"indicador de la calidad del modelo.*"
-    )
+    # 3) Qué puede fallar
+    risks = []
+    if vb.get("diff_pp", 0) >= SIGNAL_ALERT_PP:
+        risks.append(f"El modelo difiere **{vb['diff_pp']:.0f} pp** del mercado: puede haber lesiones o noticias que no vemos.")
+    if min(n_h, n_a) < 8:
+        risks.append("Muestra pequeña en al menos un equipo: el rating se apoya mucho en el promedio.")
+    hc, ac = vb.get("home_ctx", {}), vb.get("away_ctx", {})
+    if hc.get("dead") or ac.get("dead"):
+        risks.append("Un equipo no se juega nada: posibles rotaciones.")
+    if label.startswith("Córners"):
+        risks.append("Este mercado aún no está validado con backtest: tómalo como orientativo.")
+    risks.append("El modelo no conoce lesiones, alineaciones ni clima.")
+    out.append("**Qué puede fallar.**\n" + "\n".join(f"- {r}" for r in risks))
 
-    return "\n\n".join(lines)
+    # 4) Veredicto
+    ev = vb["ev"] * 100
+    if key == "high":
+        verdict = (f"Ventaja pequeña (valor **{ev:.1f}%**). El histórico de esta señal no es concluyente: úsala como un punto a favor, no como garantía. "
+                   f"Stake sugerido: **{vb.get('kelly', 0)}u** (¼ Kelly, máx. 2% del bankroll).")
+    elif key == "low":
+        verdict = ("El modelo discrepa mucho del mercado y en el backtest estas discrepancias fallaron más de lo esperado. "
+                   "Verifica lesiones y alineaciones antes de apostar.")
+    else:
+        verdict = f"Casi alineado con el mercado (valor **{ev:.1f}%**): ventaja marginal. Si apuestas, con stake mínimo ({vb.get('kelly', 0)}u)."
+    out.append(f"**Veredicto.** {verdict}")
+    out.append("---")
+    out.append(f"*Anota la cuota (`{odd}`) y compárala con la de cierre: si cierra más baja, el mercado terminó coincidiendo contigo (CLV positivo).*")
+    return "\n\n".join(out)
 
 
 # ═══════════════════════════════════════════════════════════
@@ -2372,8 +2415,21 @@ def _corner_shot_detail_html(vb):
         )
     return "".join(parts)
 
+def _prob_compare_html(vb):
+    """Tres barras: lo que paga la cuota, lo que opinan las casas y lo que estima STATIUM."""
+    rows = [("Cuota paga", vb.get("implied", 0), "a", "Probabilidad implícita en la cuota")]
+    if vb.get("p_mkt") is not None:
+        rows.append((f"{vb.get('n_books', 0)} casas", vb["p_mkt"], "b", "Consenso de casas, sin margen"))
+    rows.append(("STATIUM", vb.get("model_p", 0), "c",
+                 f"Ajustada (25% modelo, 75% casas). Modelo puro: {vb.get('p_raw', vb.get('model_p', 0))*100:.0f}%"))
+    html = "".join(
+        f'<div class="pc-row" title="{_esc(tip)}"><span class="pc-l">{_esc(lbl)}</span>'
+        f'<div class="pc-bar"><i class="{cls}" style="width:{min(100, v*100):.0f}%"></i></div><b>{v*100:.0f}%</b></div>'
+        for lbl, v, cls, tip in rows)
+    return f'<div class="pc">{html}</div>'
+
 def vb_card_html(vb, idx=0):
-    """Tarjeta compacta de un value bet (el partido va en el encabezado del grupo)."""
+    """Tarjeta de un value bet: mercado, cuota, valor, señal, comparación de probabilidades y stake."""
     ck = str(vb.get("conf_key", "medium"))
     bk_tag = f'<div class="vb-bk-tag">{_esc(str(vb["bookmaker"]))}</div>' if vb.get("bookmaker") else ""
     blank = {"label": "", "emoji": "", "css": "ctx-mid"}
@@ -2384,10 +2440,14 @@ def vb_card_html(vb, idx=0):
         f'<div style="display:flex;align-items:center;gap:5px"><span style="font-size:.68rem;color:#94a3b8">Local</span>{render_form_mini(fh_l) if fh_l else ""}</div>'
         f'<div style="display:flex;align-items:center;gap:5px"><span style="font-size:.68rem;color:#94a3b8">Visit.</span>{render_form_mini(fa_l) if fa_l else ""}</div></div>'
     ) if (fh_l or fa_l) else ""
-    alert_html = "".join(f'<div class="ctx-alert">{_alert_html_icon(a)}</div>' for a in vb.get("ctx_alerts", []))
-    chips = (f'<span class="conf-tag {vb.get("conf_css", "conf-medium")}">{CONF_ICON_SVG.get(ck, "")} Confianza {vb.get("conf_label", "Media")}</span>'
-             f'<span class="vb-chip">EV <b>+{vb.get("ev", 0)*100:.1f}%</b></span>'
-             f'<span class="vb-chip">Edge <b>+{vb.get("edge", 0)*100:.1f}pp</b></span>')
+    alerts = list(vb.get("ctx_alerts", []))
+    if vb.get("diff_pp", 0) >= SIGNAL_ALERT_PP:
+        alerts.insert(0, f"⚠️ El modelo difiere {vb['diff_pp']:.0f} pp del mercado: revisa lesiones y alineaciones.")
+    alert_html = "".join(f'<div class="ctx-alert">{_alert_html_icon(a)}</div>' for a in alerts)
+    stake = vb.get("kelly", 0)
+    chips = (f'<span class="conf-tag {vb.get("conf_css", "conf-medium")}">{CONF_ICON_SVG.get(ck, "")} {vb.get("conf_label", "")}</span>'
+             f'<span class="vb-chip" title="Ganancia media esperada por unidad apostada">Valor <b>{vb.get("ev", 0)*100:+.1f}%</b></span>'
+             f'<span class="vb-chip" title="¼ Kelly, tope 2% del bankroll">Stake <b>{stake}u</b></span>')
     return (
         f'<div class="vb-card vb-card-{ck}" style="animation-delay:{idx*0.07:.2f}s">'
         '<div class="vb-top"><div class="vb-main">'
@@ -2395,8 +2455,8 @@ def vb_card_html(vb, idx=0):
         f'<div class="vb-chips">{chips}</div></div>'
         '<div class="vb-odds-hero">'
         '<div class="vb-odds-lbl">CUOTA</div>'
-        f'<div class="vb-odds-num">{vb.get("bk_odds", "?")}</div>'
-        f'<div class="vb-ev-sub">Prob. {vb.get("model_p", 0)*100:.0f}%</div>{bk_tag}</div></div>'
+        f'<div class="vb-odds-num">{vb.get("bk_odds", "?")}</div>{bk_tag}</div></div>'
+        f'{_prob_compare_html(vb)}'
         f'<div class="vb-ctx-row" style="margin-top:12px">{hb}<span class="vb-vs">vs</span>{ab}</div>'
         f'{form_row}{alert_html}</div>'
     )
@@ -2440,22 +2500,22 @@ def render_sidebar_summary(all_vb, lc, ev_min_pct):
           <div style="display:flex;gap:8px">
             <div style="flex:1;background:rgba(0,168,107,0.15);border-radius:8px;padding:8px 6px;text-align:center;border:1px solid rgba(0,168,107,0.28)">
               <div style="color:#00A86B;font-size:1.3rem;font-weight:700;font-family:'IBM Plex Mono',monospace">{n_high}</div>
-              <div style="color:#00A86B;font-size:.62rem;margin-top:1px;opacity:.75">Alta</div>
+              <div style="color:#00A86B;font-size:.62rem;margin-top:1px;opacity:.75">Señal</div>
             </div>
             <div style="flex:1;background:rgba(58,64,74,0.20);border-radius:8px;padding:8px 6px;text-align:center;border:1px solid rgba(58,64,74,0.35)">
               <div style="color:#a0aec0;font-size:1.3rem;font-weight:700;font-family:'IBM Plex Mono',monospace">{n_medium}</div>
-              <div style="color:#a0aec0;font-size:.62rem;margin-top:1px;opacity:.75">Media</div>
+              <div style="color:#a0aec0;font-size:.62rem;margin-top:1px;opacity:.75">Marg.</div>
             </div>
             <div style="flex:1;background:rgba(217,119,6,0.14);border-radius:8px;padding:8px 6px;text-align:center;border:1px solid rgba(217,119,6,0.28)">
               <div style="color:#d97706;font-size:1.3rem;font-weight:700;font-family:'IBM Plex Mono',monospace">{n_low}</div>
-              <div style="color:#d97706;font-size:.62rem;margin-top:1px;opacity:.75">Baja</div>
+              <div style="color:#d97706;font-size:.62rem;margin-top:1px;opacity:.75">Alerta</div>
             </div>
           </div>
         </div>
         """, unsafe_allow_html=True)
 
         # ── Model parameters visual ──
-        with st.expander("⚙️ Parámetros del modelo", expanded=False):
+        with st.expander(":material/settings: Parámetros del modelo", expanded=False):
             st.markdown(f"""
             <div style="padding:4px 0">
               {param_bar("EV mínimo", f"{ev_min_pct}%", ev_bar_pct)}
@@ -2525,7 +2585,7 @@ def hit_rate_html(team, subtitle, rows, line, over, model_p, odds_val):
     tone = "hi" if pct >= 70 else ("mid" if pct >= 40 else "lo")
     chips = f'<span class="hit-chip">Promedio {avg:.1f}</span>'
     if model_p is not None:
-        chips += f'<span class="hit-chip">{icon("target", 11, BRAND_GREEN)} Modelo STATIUM {model_p*100:.0f}%</span>'
+        chips += f'<span class="hit-chip">{icon("target", 11, BRAND_GREEN)} Modelo puro {model_p*100:.0f}%</span>'
     chips += (f'<span class="hit-chip">Cuota ref. {odds_val:.2f}</span>' if odds_val
               else '<span class="hit-chip">Sin cuota para esta línea</span>')
     cards = ""
@@ -2556,10 +2616,10 @@ def tz_confluence_html(pct_h, pct_a, model_p):
     return f'<div class="tz-conf {tone}">{ic}<span>{txt}</span></div>'
 
 def best_pick(vbs):
-    """Pick estrella: mayor EV entre los de confianza alta; si no hay, entre los de prob. del modelo >= 45%."""
+    """Pick estrella: mayor valor entre los de señal moderada; si no hay, entre los marginales (nunca una discrepancia alta)."""
     if not vbs:
         return None
-    pool = [v for v in vbs if v["conf_key"] == "high"] or [v for v in vbs if v["model_p"] >= 0.45] or list(vbs)
+    pool = [v for v in vbs if v["conf_key"] == "high"] or [v for v in vbs if v["conf_key"] == "medium"] or list(vbs)
     return max(pool, key=lambda v: v["ev"])
 
 def radar_html(vbs):
@@ -2577,9 +2637,9 @@ def radar_html(vbs):
                 f'<span class="rd-n">{cnt[k]}</span></div>')
     return ('<div class="radar"><div class="rd-tag">RADAR</div>'
             f'<div class="rd-big"><span>{n}</span><small>picks en {matches} partido(s)</small></div>'
-            f'<div class="rd-kpis"><div><b>+{avg_ev:.0f}%</b><span>EV medio</span></div>'
+            f'<div class="rd-kpis"><div><b>{avg_ev:+.0f}%</b><span>Valor medio</span></div>'
             f'<div><b>{avg_odds:.2f}</b><span>Cuota media</span></div></div>'
-            + row("Alta", "high", BRAND_GREEN) + row("Media", "medium", "#7b8696") + row("Baja", "low", BRAND_AMBER)
+            + row("Moderada", "high", BRAND_GREEN) + row("Marginal", "medium", "#7b8696") + row("Alerta", "low", BRAND_AMBER)
             + '</div>')
 
 def match_header_html(home, away, date_str, n, matchday=None):
@@ -2597,21 +2657,6 @@ def empty_state_html(title, sub):
              '<circle cx="43" cy="29" r="9"/><path d="M1 17h12v24H1M85 17H73v24h12"/></svg>')
     return f'<div class="empty">{pitch}<div class="empty-t">{title}</div><div class="empty-s">{sub}</div></div>'
 
-GUIDE_MD = """
-**Cómo leer un pick en 3 pasos**
-1. **Elige un partido** de la lista (están ordenados por mejor valor).
-2. **Mira la cuota y la probabilidad**: STATIUM calcula la probabilidad real con un modelo Poisson y la compara con la que implica la cuota.
-3. **Revisa la confianza y el contexto**: cuanto mayor la diferencia, más confianza; el contexto (lucha por título, descenso…) te avisa de lo que el modelo no ve.
-
-| Término | Qué significa |
-|---|---|
-| **EV** | Valor esperado: ganancia media por unidad apostada si la probabilidad del modelo es correcta. |
-| **Edge** | Puntos de ventaja entre la probabilidad del modelo y la que implica la cuota. |
-| **Confianza** | Alta: edge ≥ 12 pp · Media: 7–12 pp · Baja: < 7 pp. |
-| **Kelly 25%** | Fracción sugerida del bankroll (versión conservadora). |
-
-*Estadística, no garantía: ningún modelo acierta siempre. Juega con responsabilidad.*
-"""
 
 def tape_html(vbs, limit=10):
     """Cinta de picks en movimiento (estilo terminal): los de mayor EV."""
@@ -2639,7 +2684,7 @@ def pick_of_day_html(vb, is_today):
         f'<div class="pod-sub">{icon("calendar", 12, "#94a3b8")} {fmt_match_dt(vb["date"])}</div>'
         '<div class="pod-row">'
         f'<div class="pod-market">{_esc(str(vb["label"]))}'
-        f'<div class="pod-meta">{icon("circle-dot", 13, dot)} Confianza {vb["conf_label"]} · Prob. modelo {vb["model_p"]*100:.0f}% · EV +{vb["ev"]*100:.1f}%</div></div>'
+        f'<div class="pod-meta">{icon("circle-dot", 13, dot)} {vb["conf_label"]} · Prob. ajustada {vb["model_p"]*100:.0f}% · Valor {vb["ev"]*100:+.1f}%</div></div>'
         f'<div class="pod-odds"><div class="pod-odds-lbl">CUOTA</div><div class="pod-odds-num">{vb["bk_odds"]}</div></div>'
         '</div></div>'
     )
@@ -2728,14 +2773,14 @@ def main():
         # Ventana de búsqueda: torneos usan ventana amplia (90 días) para capturar
         # todo el calendario; ligas usan 21 días (filtrado por calendario en la vista)
         days_ahead  = 90 if lc.get("is_tournament") else 21
-        ev_min_pct  = st.slider("🎯 EV mínimo (%)", 2, 12, 4,
-            help="EV = Expected Value (Valor Esperado). Un EV de +5% significa que por cada 100€ apostados, el modelo estima ganar 5€ en promedio a largo plazo. Filtra solo apuestas donde el modelo detecta que las cuotas del bookmaker subestiman la probabilidad real.")
+        ev_min_pct  = st.slider("Valor mínimo (EV %)", 2, 12, 3,
+            help="Valor (EV) = ganancia media esperada por unidad apostada, calculada con la probabilidad ajustada (25% modelo + 75% consenso de casas). Un EV de +3% significa +3 por cada 100 apostados si la estimación es correcta. Súbelo para ver menos picks.")
         ev_threshold = ev_min_pct / 100
-        bankroll = st.number_input("💰 Bankroll (u.)", min_value=0.0, value=100.0, step=10.0,
+        bankroll = st.number_input("Bankroll (u.)", min_value=0.0, value=100.0, step=10.0,
                                    help="Tu bankroll total. Kelly 25% te dirá cuántas unidades apostar.")
         st.session_state["bankroll"] = bankroll
         st.divider()
-        if st.button("🔄 Actualizar datos", use_container_width=True):
+        if st.button(":material/refresh: Actualizar datos", use_container_width=True):
             st.cache_data.clear(); st.rerun()
 
     # ── Carga ────────────────────────────────────────────────
@@ -2923,7 +2968,7 @@ def main():
     _hist_matches   = len(hist_mapped) if not hist_mapped.empty else 0
     _data_num       = _season_matches if _season_matches > 0 else _hist_matches
     _data_label     = "Jornadas temporada" if _season_matches > 0 else "Partidos históricos"
-    with st.expander("📊 Datos del modelo", expanded=False):
+    with st.expander(":material/bar_chart: Datos del modelo", expanded=False):
         mc = st.columns(5)
         for col, num, label in zip(mc, [
             _data_num, len(ratings), len(upcoming),
@@ -2975,7 +3020,8 @@ def main():
         sp   = stat_ou_probs(m["home_id"], m["away_id"], shot_ratings,   avg_sh, avg_sa, SHOT_LINES)   if shot_ratings   else None
         sotp = stat_ou_probs(m["home_id"], m["away_id"], sot_ratings, avg_soth, avg_sota, SOT_LINES)   if sot_ratings    else None
 
-        vbets = detect_value_bets(p, bk, m["home_name"], m["away_name"], ev_threshold, corner_probs=cp, bk_names=bk_names)
+        vbets = detect_value_bets(p, bk, m["home_name"], m["away_name"], ev_threshold, corner_probs=cp, bk_names=bk_names,
+                                  cons=market_consensus(om))
         for vb in vbets:
             vb = {**vb,
                 "date":     m["date"],
@@ -3159,7 +3205,7 @@ def main():
 
             # Botón para limpiar selección y ver todos los partidos
             if sel_d != "all":
-                if st.button("✕ Ver todos los partidos", key="cal_clear", use_container_width=True):
+                if st.button(":material/close: Ver todos los partidos", key="cal_clear", use_container_width=True):
                     st.session_state["sel_date"] = "all"
                     st.rerun()
                 else:
@@ -3180,13 +3226,13 @@ def main():
         all_vb_view   = [v for v in all_vb if v["date"][:10] == sel_date]
 
     # ── Tabs ─────────────────────────────────────────────────
-    t1, t_tz, t2, t3, t4, t5 = st.tabs(["🎯 Value Bets","📊 Tendencias","🗓️ Partidos","🔍 Equipo","📋 Clasificación","📈 Tracker"])
+    t1, t_tz, t2, t3, t4, t5 = st.tabs([":material/track_changes: Value Bets",":material/query_stats: Tendencias",":material/sports_soccer: Partidos",":material/groups: Equipo",":material/leaderboard: Clasificación",":material/timeline: Tracker"])
 
     # ─── TAB 1: VALUE BETS ────────────────────────────────────
     with t1:
         st.markdown(f"### 🎯 Value Bets · {league_name}")
         _top = st.container()
-        ALL_CONF    = ["Alta","Media","Baja"]
+        ALL_CONF    = ["Señal moderada","Marginal","Discrepancia alta"]
         ALL_MARKETS = ["1X2","Over/Under Goles","BTTS","Córners","Tiros","Tiros al Arco"]
 
         def market_category(label):
@@ -3204,7 +3250,7 @@ def main():
         _week_end = (datetime.utcnow() + timedelta(days=7)).strftime("%Y-%m-%d")
 
         period_sel = st.radio(
-            "Periodo", ["🗓 Todo","📅 Hoy","🌅 Mañana","📆 Esta semana"],
+            "Periodo", ["Todo","Hoy","Mañana","Esta semana"],
             horizontal=True, label_visibility="collapsed", key="vb_period"
         )
         if "Hoy" in period_sel:
@@ -3220,19 +3266,19 @@ def main():
         # Collapsed by default — the period filter above covers the most
         # common quick action; these are refinements, not the entry point.
         PRESETS = {
-            "🏆 Top EV":    None,
-            "⚽ 1X2":       ["1X2"],
-            "📈 Goles O/U": ["Over/Under Goles"],
-            "🏁 Córners":   ["Córners"],
-            "✅ BTTS":      ["BTTS"],
+            "Mayor valor":  None,
+            "1X2":          ["1X2"],
+            "Goles O/U":    ["Over/Under Goles"],
+            "Córners":      ["Córners"],
+            "BTTS":         ["BTTS"],
         }
         SORT_KEYS = {
-            "💹 Mayor EV":    "ev",
-            "💰 Mayor cuota": "bk_odds",
-            "📐 Mayor edge":  "edge",
-            "🎯 Mayor Kelly": "kelly",
+            "Mayor valor (EV)": "ev",
+            "Mayor cuota":      "bk_odds",
+            "Mayor ventaja":    "edge",
+            "Mayor stake":      "kelly",
         }
-        with st.expander("⚙️ Filtros avanzados (vista rápida, orden, confianza, mercado)", expanded=False):
+        with st.expander(":material/tune: Filtros avanzados (vista rápida, orden, señal, mercado)", expanded=False):
             preset_col, sort_col = st.columns([3, 1])
             with preset_col:
                 preset_sel = st.radio(
@@ -3273,8 +3319,9 @@ def main():
                 _hc, _rc = st.columns([5, 3])
                 _hc.markdown(pick_of_day_html(_pod, _pod_day == datetime.utcnow().strftime("%Y-%m-%d")), unsafe_allow_html=True)
                 _rc.markdown(radar_html(filtered), unsafe_allow_html=True)
-            with st.expander("❓ ¿Cómo leer STATIUM? (EV, edge, confianza)", expanded=False):
+            with st.expander(":material/help: Cómo leer STATIUM y qué tan confiable es", expanded=False):
                 st.markdown(GUIDE_MD)
+                st.markdown(TRUST_MD)
 
         if not filtered:
             st.markdown(empty_state_html(
@@ -3300,25 +3347,27 @@ def main():
                     for _j, vb in enumerate(vbs[_r:_r + 2]):
                         with _row[_j]:
                             st.markdown(vb_card_html(vb, _r + _j), unsafe_allow_html=True)
-                with st.expander(f"📊 Análisis del modelo · {len(vbs)} pick{'s' if len(vbs) != 1 else ''}", expanded=False):
+                with st.expander(f":material/analytics: Análisis · {len(vbs)} pick{'s' if len(vbs) != 1 else ''}", expanded=False):
                     for vb in vbs:
                         st.markdown(f"**{vb['conf_icon']} {vb['label']}** · cuota {vb['bk_odds']} · EV +{vb['ev']*100:.1f}%")
                         st.markdown(generate_analysis(vb, ratings))
                         st.divider()
 
             st.markdown("<div style='margin-top:1.4rem'></div>", unsafe_allow_html=True)
-            with st.expander("📋 Tabla completa y exportación CSV", expanded=False):
+            with st.expander(":material/table_view: Tabla completa y exportación CSV", expanded=False):
                 df_vb = pd.DataFrame(filtered)
                 df_vb["EV %"]     = (df_vb["ev"]*100).round(1)
                 df_vb["Edge pp"]  = (df_vb["edge"]*100).round(1)
-                df_vb["Modelo %"] = (df_vb["model_p"]*100).round(1)
+                df_vb["Ajustada %"] = (df_vb["model_p"]*100).round(1)
+                df_vb["Casas %"]    = (df_vb["p_mkt"]*100).round(1)
+                df_vb["Modelo puro %"] = (df_vb["p_raw"]*100).round(1)
                 df_vb["Impl. %"]  = (df_vb["implied"]*100).round(1)
                 df_vb["Ctx L"]    = df_vb["home_ctx"].apply(lambda x:f"{x['emoji']} {x['label']}")
                 df_vb["Ctx V"]    = df_vb["away_ctx"].apply(lambda x:f"{x['emoji']} {x['label']}")
-                show=["home","away","label","bk_odds","Modelo %","Impl. %","Edge pp","EV %","conf_label","Ctx L","Ctx V"]
-                st.dataframe(df_vb[show].rename(columns={"home":"Local","away":"Visitante","label":"Mercado","bk_odds":"Cuota","conf_label":"Conf."}), use_container_width=True, hide_index=True)
+                show=["home","away","label","bk_odds","Ajustada %","Casas %","Modelo puro %","Impl. %","EV %","conf_label","Ctx L","Ctx V"]
+                st.dataframe(df_vb[show].rename(columns={"home":"Local","away":"Visitante","label":"Mercado","bk_odds":"Cuota","conf_label":"Señal"}), use_container_width=True, hide_index=True)
                 csv=df_vb[show].to_csv(index=False)
-                st.download_button("📥 Exportar CSV", csv, f"statitum_{datetime.now().strftime('%Y%m%d')}.csv","text/csv",use_container_width=True)
+                st.download_button(":material/download: Exportar CSV", csv, f"statitum_{datetime.now().strftime('%Y%m%d')}.csv","text/csv",use_container_width=True)
 
     # ─── TAB: TENDENCIAS (explorador de % de acierto histórico) ──
     with t_tz:
@@ -3358,7 +3407,7 @@ def main():
                 _dl = DEF_LINE[stat][0 if scope_key == "total" else 1]
                 line = c_line.number_input("Línea", min_value=0.0, max_value=100.0, value=_dl, step=0.5,
                                            format="%.1f", key=f"tz_line_{stat}_{scope_key}")
-                with st.expander("⚙️ Más filtros (cantidad de partidos y localía)", expanded=False):
+                with st.expander(":material/tune: Más filtros (cantidad de partidos y localía)", expanded=False):
                     n_last = st.selectbox("Últimos partidos", [5, 10, 15, 20], index=1, key="tz_n")
                     venue = st.radio("Localía", ["Todos", "Según el partido", "Local", "Visitante"],
                                      horizontal=True, key="tz_venue",
@@ -3429,13 +3478,13 @@ def main():
                                            xaxis=dict(showgrid=False), yaxis=dict(gridcolor="#e3e8ee"))
                         st.plotly_chart(_fig, use_container_width=True)
 
-                with st.expander("📤 Compartir análisis (texto para copiar)", expanded=False):
+                with st.expander(":material/share: Compartir análisis (texto para copiar)", expanded=False):
                     _lines = [f"STATIUM · {mm['home_name']} vs {mm['away_name']} ({fmt_match_dt(mm['date'])})",
                               f"{stat} · {side} {line:g} · {_scope_txt} · últimos {n_last}",
                               f"{mm['home_name']}: {kh}/{nh} ({ph}%)",
                               f"{mm['away_name']}: {ka}/{na} ({pa}%)"]
                     if _mp_total is not None:
-                        _lines.append(f"Modelo STATIUM: {_mp_total*100:.0f}%")
+                        _lines.append(f"Modelo puro: {_mp_total*100:.0f}%")
                     if _odds:
                         _lines.append(f"Cuota ref.: {_odds:.2f}")
                     _lines.append("Dato estadístico histórico, no garantiza resultados.")
@@ -3672,7 +3721,7 @@ def main():
         st.markdown("---")
 
         # ── Registrar pick ────────────────────────────────
-        with st.expander("➕ Registrar pick", expanded=(len(history)==0)):
+        with st.expander(":material/add_circle: Registrar pick", expanded=(len(history)==0)):
             # Opciones: picks activos detectados + manual
             pick_options = {"✏️ Entrada manual": None}
             for vb in all_vb:
@@ -3711,7 +3760,7 @@ def main():
                 date_val   = fc9.date_input("Fecha del partido",
                                             value=datetime.fromisoformat(sel_vb["date"].replace("Z","+00:00")).date() if sel_vb else datetime.utcnow().date())
 
-                submitted = st.form_submit_button("💾 Guardar pick", use_container_width=True)
+                submitted = st.form_submit_button(":material/save: Guardar pick", use_container_width=True)
                 if submitted:
                     if not home_val or not away_val:
                         st.error("Completa Local y Visitante.")
@@ -3780,7 +3829,7 @@ def main():
                 use_container_width=True, hide_index=True
             )
             csv_hist = df_hist[show_cols].rename(columns=rename).to_csv(index=False)
-            st.download_button("📥 Exportar historial CSV", csv_hist,
+            st.download_button(":material/download: Exportar historial CSV", csv_hist,
                                f"statium_historial_{datetime.now().strftime('%Y%m%d')}.csv",
                                "text/csv", use_container_width=True)
         elif not pending_picks:
