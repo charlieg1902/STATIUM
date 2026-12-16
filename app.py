@@ -807,6 +807,11 @@ st.markdown(f"""
   .pod-odds {{ flex-shrink: 0; }}
   .pod-odds-num {{ font-size: 5rem; }}
   @media (max-width: 760px) {{ .pod-row {{ flex-wrap: wrap; }} .pod-odds {{ text-align: left; }} .pod-market {{ font-size: 2.4rem; }} .pod-odds-num {{ font-size: 3.6rem; }} }}
+  /* sidebar: drop the mono/terminal voice */
+  [data-testid="stSidebar"] [style*="IBM Plex Mono"], [data-testid="stSidebar"] [style*="Plex"] {{ font-family: var(--font-ui) !important; letter-spacing: 0 !important; text-transform: none !important; }}
+  [data-testid="stSidebar"] [style*="rgba(0,168,107"][style*="border"] {{ background: transparent !important; border: 1px solid var(--border-strong) !important; border-radius: 14px !important; }}
+  [data-testid="stSidebar"] [style*="text-transform:uppercase"] {{ font-size: .72rem !important; color: #8a8a8a !important; }}
+  [data-testid="stSidebar"] label p {{ font-weight: 500; color: var(--text-soft); }}
   /* radar + generic panels: no shadow, hairline */
   .radar, .stat-card {{ box-shadow: none; border: 1px solid var(--border); border-top: 1px solid var(--border); border-radius: var(--r-md); }}
   .rd-tag {{ font-family: var(--font-ui); letter-spacing: .12em; font-weight: 500; }}
@@ -950,8 +955,8 @@ def _sidebar_banner_html():
     else:
         # Temporada activa
         return (
-            '<span style="font-size:1.1rem">⚽</span>'
-            '<div><div style="font-size:.68rem;font-weight:700;color:#00A86B;letter-spacing:.4px;'
+            '<span class="live-dot"></span>'
+            '<div><div style="font-size:.7rem;font-weight:600;color:#00A86B;letter-spacing:.4px;'
             f'font-family:\'IBM Plex Mono\',monospace">TEMPORADA {_season_label()} · EN CURSO</div>'
             '<div style="font-size:.65rem;color:var(--text-muted);margin-top:1px">Análisis en tiempo real</div>'
             '</div>'
@@ -2878,7 +2883,7 @@ def main():
         _off_season = _is_off_season()
         league_opts = list(LEAGUES.keys())
         league_name = st.selectbox(
-            "🏆 Liga / Torneo", league_opts, index=0,
+            "Liga / Torneo", league_opts, index=0,
             format_func=lambda n: f"{n}  ✨" if LEAGUES[n].get("featured")
                          else f"{n}  · receso" if (_off_season and not LEAGUES[n].get("is_tournament")) else n,
         )
