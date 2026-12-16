@@ -530,6 +530,7 @@ st.markdown(f"""
     --dur-1: 150ms; --dur-2: 260ms; --dur-3: 420ms;
   }}
 
+  .block-container {{ padding-top: 3.6rem !important; }}
   /* Typography: scoreboard display for headlines + big numerals, mono for data */
   h1, h2, h3, h4 {{
     font-family: var(--font-display) !important; font-weight: 800 !important;
@@ -590,7 +591,7 @@ st.markdown(f"""
     100% {{ box-shadow: 0 0 0 0 rgba(0,168,107,0); }}
   }}
   .tape {{ overflow: hidden; white-space: nowrap; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
-    background: linear-gradient(90deg, var(--surface), var(--surface-2), var(--surface)); margin: 30px 0 2px;
+    background: linear-gradient(90deg, var(--surface), var(--surface-2), var(--surface)); margin: 4px 0 2px;
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
             mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }}
   .tape-track {{ display: inline-flex; animation: tapeMove 52s linear infinite; will-change: transform; }}
