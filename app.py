@@ -38,7 +38,7 @@ GREEN_700 = "#008a58"
 GREEN_900 = "#004d31"
 
 # Dark-theme helpers (STATIUM terminal): text tones that stay legible on Carbon Black
-STEEL_TEXT = "#a9b4c2"
+STEEL_TEXT = "#3A404A"
 SURFACE    = "#11161d"
 BORDER     = "#222c39"
 
@@ -124,11 +124,11 @@ st.markdown(f"""
 
   /* ── Dark terminal tokens (layered surfaces, one accent) ── */
   :root {{
-    --bg:#0A0D12; --surface:#11161d; --surface-2:#161c25; --surface-3:#1d2531;
-    --border:#222c39; --border-strong:#2f3b4b;
-    --text:#e8edf3; --text-soft:#c3ccd8; --text-muted:#8b98a8; --text-dim:#5f6b7b;
-    --brand:{BRAND_GREEN}; --brand-ink:#7be3b8;
-    --hit-bg:#0d2b21; --hit-border:#1fb871; --miss-bg:#33171a; --miss-border:#e5473e;
+    --bg:#ffffff; --surface:#ffffff; --surface-2:#f6f8fa; --surface-3:#eceff3;
+    --border:#e3e8ee; --border-strong:#cfd6df;
+    --text:#0b1118; --text-soft:#3b4655; --text-muted:#667385; --text-dim:#9aa5b3;
+    --brand:{BRAND_GREEN}; --brand-ink:#007a4d;
+    --hit-bg:#eaf8f1; --hit-border:#2ab87a; --miss-bg:#fdeeee; --miss-border:#e5473e;
   }}
   h1, h2, h3, h4 {{ font-family:'Space Grotesk',sans-serif !important; font-weight:800 !important; letter-spacing:-0.5px; color:var(--text); }}
 
@@ -398,7 +398,7 @@ st.markdown(f"""
   /* ── Context alert ── */
   .ctx-alert {{
     background: rgba(217,119,6,0.12); border: 1px solid rgba(217,119,6,0.40); border-radius: 6px;
-    padding: 6px 12px; font-size: .78rem; color: #f3c27a; margin-top: 8px;
+    padding: 6px 12px; font-size: .78rem; color: #92400e; margin-top: 8px;
     font-family: 'Space Grotesk', sans-serif;
   }}
 
@@ -465,7 +465,7 @@ st.markdown(f"""
   .hit-no .hit-bar {{ background:#ef4444; }}
   .tz-conf   {{ display:flex; align-items:center; gap:8px; border:1px solid; border-radius:6px; padding:9px 12px; margin:10px 0 4px; font-family:'Space Grotesk',sans-serif; font-size:.84rem; font-weight:600; }}
   .tz-conf.ok   {{ background:rgba(0,168,107,0.12); border-color:{GREEN_600}; color:var(--brand-ink); }}
-  .tz-conf.warn {{ background:rgba(217,119,6,0.12); border-color:rgba(217,119,6,0.40); color:#f3c27a; }}
+  .tz-conf.warn {{ background:rgba(217,119,6,0.12); border-color:rgba(217,119,6,0.40); color:#92400e; }}
   .tz-conf.mid  {{ background:var(--surface-2); border-color:var(--border); color:var(--text-soft); }}
 
   /* ── Compact prob bar (inside card) ── */
@@ -505,7 +505,7 @@ st.markdown(f"""
   .fb-l {{ background:#ef4444; }}
 
   /* ── Sidebar ── */
-  [data-testid="stSidebar"] {{ background: var(--surface) !important; border-right: 1px solid var(--border); }}
+  [data-testid="stSidebar"] {{ background: var(--surface-2) !important; border-right: 1px solid var(--border); }}
 
   /* ── Tabs ── */
   [data-testid="stTabs"] button {{ font-weight:600; font-family:'Space Grotesk',sans-serif !important; }}
@@ -611,6 +611,76 @@ st.markdown(f"""
   }}
   @keyframes skel {{ from {{ background-position: 120% 0; }} to {{ background-position: -120% 0; }} }}
   .stButton > button:active {{ transform: scale(.97); }}
+
+  /* ═══════════ Light base — overrides for classes tinted during the dark pass ═══════════ */
+  .stat-card, .vb-card {{ box-shadow: 0 1px 2px rgba(16,24,40,.05); }}
+  .ev-high   {{ background: rgba(0,168,107,.10); color: #007a4d; border: 1px solid rgba(0,168,107,.30); }}
+  .ev-medium {{ background: #f1f4f8; color: #3A404A; border: 1px solid #d9e0e8; }}
+  .ev-low    {{ background: rgba(217,119,6,.10); color: #b45f06; border: 1px solid rgba(217,119,6,.32); }}
+  .conf-high   {{ background: rgba(0,168,107,.10); color: #007a4d; border: 1px solid rgba(0,168,107,.30); }}
+  .conf-medium {{ background: #f1f4f8; color: #3A404A; border: 1px solid #d9e0e8; }}
+  .conf-low    {{ background: rgba(217,119,6,.10); color: #b45f06; border: 1px solid rgba(217,119,6,.32); }}
+  .ctx-title      {{ background:#fef9c3; color:#854d0e; border:1px solid #fde047; }}
+  .ctx-champion   {{ background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; }}
+  .ctx-champ-won  {{ background:rgba(0,168,107,.10); color:#007a4d; border:1px solid rgba(0,168,107,.30); }}
+  .ctx-europa     {{ background:rgba(0,168,107,.08); color:#007a4d; border:1px solid rgba(0,168,107,.25); }}
+  .ctx-nearrel    {{ background:#fff7ed; color:#c2410c; border:1px solid #fed7aa; }}
+  .ctx-relegation {{ background:#fef2f2; color:#dc2626; border:1px solid #fecaca; }}
+  .ctx-alert      {{ background:#fffbeb; border:1px solid #fde68a; color:#92400e; }}
+  .hit-pct.hi  {{ color:#0e9f63; }}
+  .hit-pct.lo  {{ color:#d33f37; }}
+  .tz-conf.ok   {{ background: rgba(0,168,107,.08); border-color:{GREEN_600}; color:#006b43; }}
+  .tz-conf.warn {{ background:#fffbeb; border-color:#fde68a; color:#92400e; }}
+  [data-testid="stApp"]::after {{
+    opacity: .05;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .7 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }}
+  /* picks tape as an ink strip against the white page */
+  .tape {{ background: {BRAND_DARK}; border-color: {BRAND_DARK}; border-radius: 6px; }}
+  .tape-item {{ color: #aab6c4; border-right: 1px solid #1c2530; }}
+  .tape-item b {{ color: #ffffff; }}
+  .tape-odds {{ color: #2bd48f; }}
+  .tape-ev   {{ color: #7be3b8; }}
+
+  /* ═══════════ Composition: radar, match strip, compact pick cards, empty state ═══════════ */
+  .radar {{ background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); padding: 16px 18px;
+    height: 100%; box-sizing: border-box; box-shadow: 0 1px 2px rgba(16,24,40,.05); }}
+  .rd-tag {{ font-family: var(--font-data); font-size: .66rem; letter-spacing: 1.4px; color: var(--text-muted); font-weight: 600; }}
+  .rd-big {{ display: flex; align-items: baseline; gap: 10px; margin: 6px 0 12px; }}
+  .rd-big span {{ font-family: var(--font-display); font-weight: 900; font-size: 3.8rem; line-height: .9; color: var(--text); }}
+  .rd-big small {{ font-family: var(--font-data); font-size: .72rem; color: var(--text-muted); }}
+  .rd-kpis {{ display: flex; gap: 24px; margin-bottom: 12px; }}
+  .rd-kpis b {{ display: block; font-family: var(--font-display); font-weight: 800; font-size: 1.7rem; color: var(--brand-ink); line-height: 1; }}
+  .rd-kpis span {{ font-family: var(--font-data); font-size: .62rem; letter-spacing: .8px; text-transform: uppercase; color: var(--text-muted); }}
+  .rd-row {{ display: flex; align-items: center; gap: 10px; margin: 6px 0; font-family: var(--font-data); font-size: .72rem; color: var(--text-soft); }}
+  .rd-lbl {{ width: 44px; }}
+  .rd-bar {{ flex: 1; height: 6px; background: var(--surface-3); border-radius: 99px; overflow: hidden; }}
+  .rd-bar i {{ display: block; height: 100%; border-radius: 99px; transform-origin: left; animation: barGrow .7s var(--ease-out) both; }}
+  .rd-n {{ width: 20px; text-align: right; font-weight: 700; color: var(--text); }}
+
+  .mh {{ display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    padding: 6px 0 9px; margin: 26px 0 12px; border-bottom: 1px solid var(--border-strong); position: relative; }}
+  .mh::after {{ content: ""; position: absolute; left: 0; bottom: -1px; width: 56px; height: 3px; background: var(--brand); border-radius: 2px; }}
+  .mh-teams {{ font-family: var(--font-display); font-weight: 800; font-size: 1.75rem; text-transform: uppercase; letter-spacing: .5px; color: var(--text); line-height: 1; }}
+  .mh-teams span {{ color: var(--text-dim); font-weight: 600; font-size: 1.1rem; margin: 0 4px; }}
+  .mh-meta {{ display: flex; gap: 6px; flex-wrap: wrap; }}
+  .mh-chip {{ display: inline-flex; align-items: center; gap: 5px; font-family: var(--font-data); font-size: .70rem; color: var(--text-soft);
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 99px; padding: 3px 10px; }}
+  .mh-chip.hi {{ background: rgba(0,168,107,.10); border-color: rgba(0,168,107,.30); color: var(--brand-ink); font-weight: 600; }}
+
+  .vb-top {{ display: flex; justify-content: space-between; align-items: center; gap: 12px; }}
+  .vb-mkt {{ font-family: var(--font-display); font-weight: 800; font-size: 1.9rem; text-transform: uppercase; letter-spacing: .5px; line-height: 1; color: var(--text); }}
+  .vb-chips {{ display: flex; gap: 6px; flex-wrap: wrap; margin-top: 9px; }}
+  .vb-chip {{ display: inline-block; font-family: var(--font-data); font-size: .70rem; color: var(--text-soft);
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 4px; padding: 2px 8px; }}
+  .vb-chip b {{ color: var(--text); font-weight: 700; }}
+  .vb-vs {{ color: var(--text-dim); font-size: .75rem; align-self: center; margin: 0 2px; }}
+  .vb-odds-num {{ font-size: 2.9rem !important; }}
+
+  .empty {{ text-align: center; padding: 34px 20px; border: 1px dashed var(--border-strong); border-radius: var(--r-md);
+    background: var(--surface-2); margin: 10px 0; }}
+  .empty-t {{ font-family: var(--font-display); font-weight: 800; font-size: 1.7rem; text-transform: uppercase; letter-spacing: .5px; color: var(--text); margin-top: 8px; }}
+  .empty-s {{ font-family: var(--font-ui); font-size: .88rem; color: var(--text-muted); margin-top: 4px; }}
 
   @media (prefers-reduced-motion: reduce) {{
     *, *::before, *::after {{ animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }}
@@ -2303,52 +2373,33 @@ def _corner_shot_detail_html(vb):
     return "".join(parts)
 
 def vb_card_html(vb, idx=0):
-    """HTML de una tarjeta de value bet (única fuente de verdad)."""
-    _h = str(vb.get("home","?"))
-    _a = str(vb.get("away","?"))
-    _lbl = str(vb.get("label","?"))
-    _odds = str(vb.get("bk_odds","?"))
-    _prob = int(vb.get("model_p",0)*100)
-    _conf_css = str(vb.get("conf_css","conf-medium"))
-    _conf_icon = str(vb.get("conf_icon","🟡"))
-    _conf_label = str(vb.get("conf_label","Media"))
-    _ck = str(vb.get("conf_key","medium"))
-    _delay = idx * 0.07
-    _date = fmt_match_dt(vb.get("date",""))
-    _md = vb.get("matchday","?")
-    _bk_tag = f'<div class="vb-bk-tag">{vb["bookmaker"]}</div>' if vb.get("bookmaker") else ""
-    _hbadge = ctx_badge_html(vb.get("home_ctx",{"label":"","emoji":"","css":"ctx-mid"}))
-    _abadge = ctx_badge_html(vb.get("away_ctx",{"label":"","emoji":"","css":"ctx-mid"}))
-    _form_h = vb.get("home_form",[])
-    _form_a = vb.get("away_form",[])
-    _fh = render_form_mini(_form_h) if _form_h else ""
-    _fa = render_form_mini(_form_a) if _form_a else ""
-    _form_row = (
-        f'<div style="display:flex;gap:18px;margin-top:8px;align-items:center;flex-wrap:wrap">'
-        f'<div style="display:flex;align-items:center;gap:5px"><span style="font-size:.68rem;color:#94a3b8">Local</span>{_fh}</div>'
-        f'<div style="display:flex;align-items:center;gap:5px"><span style="font-size:.68rem;color:#94a3b8">Visit.</span>{_fa}</div></div>'
-    ) if (_form_h or _form_a) else ""
-    _alert_html = "".join(f'<div class="ctx-alert">{_alert_html_icon(a)}</div>' for a in vb.get("ctx_alerts",[]))
-    _card_html = (
-        f'<div class="vb-card vb-card-{_ck}" style="animation-delay:{_delay:.2f}s">'
-        f'<p class="vb-match" style="margin:0 0 2px">{_h} <span style="color:#94a3b8;font-weight:400">vs</span> {_a}</p>'
-        f'<p class="vb-meta" style="margin:0 0 10px">{icon("calendar",12)} {_date} &nbsp;·&nbsp; Jornada {_md}</p>'
-        f'<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px">'
-        f'  <div>'
-        f'    <div style="font-size:1.8rem;font-weight:800;color: var(--text);font-family:var(--font-display);text-transform:uppercase;letter-spacing:.5px;line-height:1.05">{_lbl}</div>'
-        f'    <div style="margin-top:8px"><span class="conf-tag {_conf_css}">{CONF_ICON_SVG.get(_ck,"")} Confianza {_conf_label}</span></div>'
-        f'    <div style="margin-top:8px" class="vb-ctx-row">{_hbadge} <span style="color:var(--text-dim);font-size:.75rem;align-self:center">vs</span> {_abadge}</div>'
-        f'  </div>'
-        f'  <div class="vb-odds-hero">'
-        f'    <div class="vb-odds-lbl">CUOTA</div>'
-        f'    <div class="vb-odds-num">{_odds}</div>'
-        f'    <div class="vb-ev-sub">Probabilidad {_prob}%</div>'
-        f'    {_bk_tag}'
-        f'  </div>'
-        f'</div>'
-        f'{_form_row}{_alert_html}</div>'
+    """Tarjeta compacta de un value bet (el partido va en el encabezado del grupo)."""
+    ck = str(vb.get("conf_key", "medium"))
+    bk_tag = f'<div class="vb-bk-tag">{_esc(str(vb["bookmaker"]))}</div>' if vb.get("bookmaker") else ""
+    blank = {"label": "", "emoji": "", "css": "ctx-mid"}
+    hb, ab = ctx_badge_html(vb.get("home_ctx", blank)), ctx_badge_html(vb.get("away_ctx", blank))
+    fh_l, fa_l = vb.get("home_form", []), vb.get("away_form", [])
+    form_row = (
+        '<div style="display:flex;gap:18px;margin-top:8px;align-items:center;flex-wrap:wrap">'
+        f'<div style="display:flex;align-items:center;gap:5px"><span style="font-size:.68rem;color:#94a3b8">Local</span>{render_form_mini(fh_l) if fh_l else ""}</div>'
+        f'<div style="display:flex;align-items:center;gap:5px"><span style="font-size:.68rem;color:#94a3b8">Visit.</span>{render_form_mini(fa_l) if fa_l else ""}</div></div>'
+    ) if (fh_l or fa_l) else ""
+    alert_html = "".join(f'<div class="ctx-alert">{_alert_html_icon(a)}</div>' for a in vb.get("ctx_alerts", []))
+    chips = (f'<span class="conf-tag {vb.get("conf_css", "conf-medium")}">{CONF_ICON_SVG.get(ck, "")} Confianza {vb.get("conf_label", "Media")}</span>'
+             f'<span class="vb-chip">EV <b>+{vb.get("ev", 0)*100:.1f}%</b></span>'
+             f'<span class="vb-chip">Edge <b>+{vb.get("edge", 0)*100:.1f}pp</b></span>')
+    return (
+        f'<div class="vb-card vb-card-{ck}" style="animation-delay:{idx*0.07:.2f}s">'
+        '<div class="vb-top"><div class="vb-main">'
+        f'<div class="vb-mkt">{_esc(str(vb.get("label", "?")))}</div>'
+        f'<div class="vb-chips">{chips}</div></div>'
+        '<div class="vb-odds-hero">'
+        '<div class="vb-odds-lbl">CUOTA</div>'
+        f'<div class="vb-odds-num">{vb.get("bk_odds", "?")}</div>'
+        f'<div class="vb-ev-sub">Prob. {vb.get("model_p", 0)*100:.0f}%</div>{bk_tag}</div></div>'
+        f'<div class="vb-ctx-row" style="margin-top:12px">{hb}<span class="vb-vs">vs</span>{ab}</div>'
+        f'{form_row}{alert_html}</div>'
     )
-    return _card_html
 
 # ═══════════════════════════════════════════════════════════
 # SIDEBAR SUMMARY (rendered after pre-compute)
@@ -2504,6 +2555,64 @@ def tz_confluence_html(pct_h, pct_a, model_p):
         tone, ic, txt = "mid", icon("info", 16, BRAND_STEEL), f"Historial {hist:.0f}% · modelo {m:.0f}%: sin señal clara."
     return f'<div class="tz-conf {tone}">{ic}<span>{txt}</span></div>'
 
+def best_pick(vbs):
+    """Pick estrella: mayor EV entre los de confianza alta; si no hay, entre los de prob. del modelo >= 45%."""
+    if not vbs:
+        return None
+    pool = [v for v in vbs if v["conf_key"] == "high"] or [v for v in vbs if v["model_p"] >= 0.45] or list(vbs)
+    return max(pool, key=lambda v: v["ev"])
+
+def radar_html(vbs):
+    """Panel resumen de los picks visibles: total, EV medio, cuota media y reparto por confianza."""
+    n = len(vbs)
+    if not n:
+        return ""
+    cnt = {k: sum(1 for v in vbs if v["conf_key"] == k) for k in ("high", "medium", "low")}
+    avg_ev = sum(v["ev"] for v in vbs) / n * 100
+    avg_odds = sum(float(v["bk_odds"]) for v in vbs) / n
+    matches = len({(v["home"], v["away"], v["date"]) for v in vbs})
+    def row(lbl, k, color):
+        return (f'<div class="rd-row"><span class="rd-lbl">{lbl}</span>'
+                f'<div class="rd-bar"><i style="width:{cnt[k]/n*100:.0f}%;background:{color}"></i></div>'
+                f'<span class="rd-n">{cnt[k]}</span></div>')
+    return ('<div class="radar"><div class="rd-tag">RADAR</div>'
+            f'<div class="rd-big"><span>{n}</span><small>picks en {matches} partido(s)</small></div>'
+            f'<div class="rd-kpis"><div><b>+{avg_ev:.0f}%</b><span>EV medio</span></div>'
+            f'<div><b>{avg_odds:.2f}</b><span>Cuota media</span></div></div>'
+            + row("Alta", "high", BRAND_GREEN) + row("Media", "medium", "#7b8696") + row("Baja", "low", BRAND_AMBER)
+            + '</div>')
+
+def match_header_html(home, away, date_str, n, matchday=None):
+    jd = f'<span class="mh-chip">Jornada {matchday}</span>' if matchday else ""
+    return ('<div class="mh">'
+            f'<div class="mh-teams">{_esc(str(home))} <span>vs</span> {_esc(str(away))}</div>'
+            '<div class="mh-meta">'
+            f'<span class="mh-chip">{icon("calendar", 12, "#667385")} {date_str}</span>{jd}'
+            f'<span class="mh-chip hi">{n} pick{"s" if n != 1 else ""}</span>'
+            '</div></div>')
+
+def empty_state_html(title, sub):
+    pitch = ('<svg width="86" height="58" viewBox="0 0 86 58" fill="none" stroke="#9aa5b3" stroke-width="1.5" xmlns="http://www.w3.org/2000/svg">'
+             '<rect x="1" y="1" width="84" height="56" rx="4"/><line x1="43" y1="1" x2="43" y2="57"/>'
+             '<circle cx="43" cy="29" r="9"/><path d="M1 17h12v24H1M85 17H73v24h12"/></svg>')
+    return f'<div class="empty">{pitch}<div class="empty-t">{title}</div><div class="empty-s">{sub}</div></div>'
+
+GUIDE_MD = """
+**Cómo leer un pick en 3 pasos**
+1. **Elige un partido** de la lista (están ordenados por mejor valor).
+2. **Mira la cuota y la probabilidad**: STATIUM calcula la probabilidad real con un modelo Poisson y la compara con la que implica la cuota.
+3. **Revisa la confianza y el contexto**: cuanto mayor la diferencia, más confianza; el contexto (lucha por título, descenso…) te avisa de lo que el modelo no ve.
+
+| Término | Qué significa |
+|---|---|
+| **EV** | Valor esperado: ganancia media por unidad apostada si la probabilidad del modelo es correcta. |
+| **Edge** | Puntos de ventaja entre la probabilidad del modelo y la que implica la cuota. |
+| **Confianza** | Alta: edge ≥ 12 pp · Media: 7–12 pp · Baja: < 7 pp. |
+| **Kelly 25%** | Fracción sugerida del bankroll (versión conservadora). |
+
+*Estadística, no garantía: ningún modelo acierta siempre. Juega con responsabilidad.*
+"""
+
 def tape_html(vbs, limit=10):
     """Cinta de picks en movimiento (estilo terminal): los de mayor EV."""
     import math
@@ -2606,13 +2715,13 @@ def main():
         if _off_season and not lc.get("is_tournament"):
             _now = datetime.utcnow()
             _wc_active = _now.month == 6 or (_now.month == 7 and _now.day <= 19)
-            _wc_note = (f" Te recomendamos enfocarte en <b>{icon('globe',13,'#f3c27a')} Mundial 2026</b> para esta semana."
+            _wc_note = (f" Te recomendamos enfocarte en <b>{icon('globe',13,'#92400e')} Mundial 2026</b> para esta semana."
                         if _wc_active else f" La temporada <b>{_season_label()}</b> arranca en agosto.")
             st.markdown(
                 '<div style="background:rgba(217,119,6,0.12);border:1px solid rgba(217,119,6,0.40);border-radius:8px;'
-                'padding:8px 12px;margin-top:-2px;margin-bottom:10px;font-size:.74rem;color:#f3c27a;'
+                'padding:8px 12px;margin-top:-2px;margin-bottom:10px;font-size:.74rem;color:#92400e;'
                 'font-family:\'Space Grotesk\',sans-serif">'
-                f'{icon("moon",13,"#f3c27a")} Esta liga está en receso — los datos corresponden a la última campaña finalizada.{_wc_note}'
+                f'{icon("moon",13,"#92400e")} Esta liga está en receso — los datos corresponden a la última campaña finalizada.{_wc_note}'
                 '</div>',
                 unsafe_allow_html=True
             )
@@ -3076,12 +3185,7 @@ def main():
     # ─── TAB 1: VALUE BETS ────────────────────────────────────
     with t1:
         st.markdown(f"### 🎯 Value Bets · {league_name}")
-        _pod_pool = [v for v in all_vb_view if v.get("date")]
-        if _pod_pool:
-            _pod_day   = min(str(v["date"])[:10] for v in _pod_pool)
-            _pod_cands = [v for v in _pod_pool if str(v["date"])[:10] == _pod_day]
-            _pod = max([v for v in _pod_cands if v["conf_key"] == "high"] or _pod_cands, key=lambda v: v["ev"])
-            st.markdown(pick_of_day_html(_pod, _pod_day == datetime.utcnow().strftime("%Y-%m-%d")), unsafe_allow_html=True)
+        _top = st.container()
         ALL_CONF    = ["Alta","Media","Baja"]
         ALL_MARKETS = ["1X2","Over/Under Goles","BTTS","Córners","Tiros","Tiros al Arco"]
 
@@ -3158,70 +3262,63 @@ def main():
         _sorted    = sorted(_period_vbs, key=lambda x: x.get(_sort_key, 0), reverse=True)
         filtered   = [v for v in _sorted if v["conf_label"] in conf_eff and market_category(v["label"]) in market_eff]
 
+        # ── Hero + radar (según el periodo y filtros activos) ───
+        with _top:
+            _pod_pool = [v for v in all_vb_view if v.get("date")]
+            _pod, _pod_day = None, ""
+            if _pod_pool:
+                _pod_day = min(str(v["date"])[:10] for v in _pod_pool)
+                _pod = best_pick([v for v in _pod_pool if str(v["date"])[:10] == _pod_day])
+            if filtered and _pod:
+                _hc, _rc = st.columns([5, 3])
+                _hc.markdown(pick_of_day_html(_pod, _pod_day == datetime.utcnow().strftime("%Y-%m-%d")), unsafe_allow_html=True)
+                _rc.markdown(radar_html(filtered), unsafe_allow_html=True)
+            with st.expander("❓ ¿Cómo leer STATIUM? (EV, edge, confianza)", expanded=False):
+                st.markdown(GUIDE_MD)
+
         if not filtered:
-            st.info("No se detectaron value bets con estos criterios. Prueba bajando el EV mínimo.")
+            st.markdown(empty_state_html(
+                "Sin picks con estos criterios",
+                "Prueba bajando el EV mínimo en la barra lateral, ampliando el periodo o quitando filtros."),
+                unsafe_allow_html=True)
         else:
-            col_badge1, col_badge2, col_badge3 = st.columns(3)
-            col_badge1.markdown(f"<div class='stat-card'><div class='stat-card-num' style='color:{BRAND_GREEN}'>{sum(1 for v in filtered if v['conf_key']=='high')}</div><div class='stat-card-label'>Alta confianza</div></div>", unsafe_allow_html=True)
-            col_badge2.markdown(f"<div class='stat-card'><div class='stat-card-num' style='color:{STEEL_TEXT}'>{sum(1 for v in filtered if v['conf_key']=='medium')}</div><div class='stat-card-label'>Media confianza</div></div>", unsafe_allow_html=True)
-            col_badge3.markdown(f"<div class='stat-card'><div class='stat-card-num' style='color:{BRAND_AMBER}'>{sum(1 for v in filtered if v['conf_key']=='low')}</div><div class='stat-card-label'>Baja confianza</div></div>", unsafe_allow_html=True)
-
-            st.markdown("<div style='margin-top:1.2rem'></div>", unsafe_allow_html=True)
-
             # ── Agrupar picks por partido (orden = mejor EV primero) ──
             from collections import OrderedDict
             groups = OrderedDict()
             for vb in filtered:
-                gkey = (vb["home"], vb["away"], vb["date"])
-                groups.setdefault(gkey, []).append(vb)
+                groups.setdefault((vb["home"], vb["away"], vb["date"]), []).append(vb)
 
             for gi, ((g_home, g_away, g_date), vbs) in enumerate(groups.items()):
                 try:
                     g_dt_str = fmt_match_dt(g_date)
                 except Exception:
                     g_dt_str = g_date[:16]
+                st.markdown(match_header_html(g_home, g_away, g_dt_str, len(vbs), vbs[0].get("matchday")),
+                            unsafe_allow_html=True)
+                for _r in range(0, len(vbs), 2):
+                    _row = st.columns(2)
+                    for _j, vb in enumerate(vbs[_r:_r + 2]):
+                        with _row[_j]:
+                            st.markdown(vb_card_html(vb, _r + _j), unsafe_allow_html=True)
+                with st.expander(f"📊 Análisis del modelo · {len(vbs)} pick{'s' if len(vbs) != 1 else ''}", expanded=False):
+                    for vb in vbs:
+                        st.markdown(f"**{vb['conf_icon']} {vb['label']}** · cuota {vb['bk_odds']} · EV +{vb['ev']*100:.1f}%")
+                        st.markdown(generate_analysis(vb, ratings))
+                        st.divider()
 
-                st.markdown(
-                    f'<div style="display:flex;align-items:baseline;justify-content:space-between;'
-                    f'flex-wrap:wrap;gap:8px;margin:{"6" if gi==0 else "22"}px 0 10px">'
-                    f'<div style="font-size:1.5rem;font-weight:800;color: var(--text);text-transform:uppercase;letter-spacing:.5px;'
-                    f'font-family:var(--font-display)">⚽ {g_home} <span style="color:#94a3b8;font-weight:400">vs</span> {g_away}</div>'
-                    f'<div style="font-size:.74rem;color:#94a3b8;font-family:\'IBM Plex Mono\',monospace">'
-                    f'{icon("calendar",12,"#94a3b8")} {g_dt_str} &nbsp;·&nbsp; {len(vbs)} pick(s) detectado(s)</div>'
-                    f'</div>',
-                    unsafe_allow_html=True
-                )
-
-                col_picks, col_why = st.columns([3, 2])
-                with col_picks:
-                    for idx, vb in enumerate(vbs):
-                        st.markdown(vb_card_html(vb, idx), unsafe_allow_html=True)
-                with col_why:
-                    st.markdown(
-                        '<div style="font-size:.66rem;font-weight:700;color:#94a3b8;letter-spacing:.8px;'
-                        'text-transform:uppercase;margin:4px 0 8px;'
-                        f'font-family:\'IBM Plex Mono\',monospace">{icon("chart-bar",13,"#8b98a8")} ¿Por qué estos picks?</div>',
-                        unsafe_allow_html=True
-                    )
-                    for idx, vb in enumerate(vbs):
-                        with st.expander(f"{vb['conf_icon']} {vb['label']} · cuota {vb['bk_odds']} · EV +{vb['ev']*100:.1f}%",
-                                         expanded=(idx == 0)):
-                            analysis = generate_analysis(vb, ratings)
-                            st.markdown(analysis)
-                st.markdown('<div class="grad-line" style="margin:14px 0 4px;opacity:.5"></div>', unsafe_allow_html=True)
-
-            st.markdown("---")
-            df_vb = pd.DataFrame(filtered)
-            df_vb["EV %"]     = (df_vb["ev"]*100).round(1)
-            df_vb["Edge pp"]  = (df_vb["edge"]*100).round(1)
-            df_vb["Modelo %"] = (df_vb["model_p"]*100).round(1)
-            df_vb["Impl. %"]  = (df_vb["implied"]*100).round(1)
-            df_vb["Ctx L"]    = df_vb["home_ctx"].apply(lambda x:f"{x['emoji']} {x['label']}")
-            df_vb["Ctx V"]    = df_vb["away_ctx"].apply(lambda x:f"{x['emoji']} {x['label']}")
-            show=["home","away","label","bk_odds","Modelo %","Impl. %","Edge pp","EV %","conf_label","Ctx L","Ctx V"]
-            st.dataframe(df_vb[show].rename(columns={"home":"Local","away":"Visitante","label":"Mercado","bk_odds":"Cuota","conf_label":"Conf."}), use_container_width=True, hide_index=True)
-            csv=df_vb[show].to_csv(index=False)
-            st.download_button("📥 Exportar CSV", csv, f"statitum_{datetime.now().strftime('%Y%m%d')}.csv","text/csv",use_container_width=True)
+            st.markdown("<div style='margin-top:1.4rem'></div>", unsafe_allow_html=True)
+            with st.expander("📋 Tabla completa y exportación CSV", expanded=False):
+                df_vb = pd.DataFrame(filtered)
+                df_vb["EV %"]     = (df_vb["ev"]*100).round(1)
+                df_vb["Edge pp"]  = (df_vb["edge"]*100).round(1)
+                df_vb["Modelo %"] = (df_vb["model_p"]*100).round(1)
+                df_vb["Impl. %"]  = (df_vb["implied"]*100).round(1)
+                df_vb["Ctx L"]    = df_vb["home_ctx"].apply(lambda x:f"{x['emoji']} {x['label']}")
+                df_vb["Ctx V"]    = df_vb["away_ctx"].apply(lambda x:f"{x['emoji']} {x['label']}")
+                show=["home","away","label","bk_odds","Modelo %","Impl. %","Edge pp","EV %","conf_label","Ctx L","Ctx V"]
+                st.dataframe(df_vb[show].rename(columns={"home":"Local","away":"Visitante","label":"Mercado","bk_odds":"Cuota","conf_label":"Conf."}), use_container_width=True, hide_index=True)
+                csv=df_vb[show].to_csv(index=False)
+                st.download_button("📥 Exportar CSV", csv, f"statitum_{datetime.now().strftime('%Y%m%d')}.csv","text/csv",use_container_width=True)
 
     # ─── TAB: TENDENCIAS (explorador de % de acierto histórico) ──
     with t_tz:
@@ -3328,8 +3425,8 @@ def main():
                             marker_color=[BRAND_GREEN if h else "#ef4444" for _, h in _ordered]))
                         _fig.add_hline(y=line, line_dash="dot", line_color=BRAND_STEEL)
                         _fig.update_layout(height=220, margin=dict(l=0, r=0, t=6, b=0),
-                                           paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", font=dict(color="#c3ccd8"),
-                                           xaxis=dict(showgrid=False), yaxis=dict(gridcolor="#1d2531"))
+                                           paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", font=dict(color="#3b4655"),
+                                           xaxis=dict(showgrid=False), yaxis=dict(gridcolor="#e3e8ee"))
                         st.plotly_chart(_fig, use_container_width=True)
 
                 with st.expander("📤 Compartir análisis (texto para copiar)", expanded=False):
@@ -3463,8 +3560,8 @@ def main():
                     fig.add_hline(y=r["gc_avg"],line_dash="dot",line_color="#ef4444",opacity=0.6)
                     fig.update_layout(height=260,margin=dict(l=0,r=0,t=10,b=0),
                         legend=dict(orientation="h"),
-                        paper_bgcolor="rgba(0,0,0,0)",plot_bgcolor="rgba(0,0,0,0)",font=dict(color="#c3ccd8"),
-                        xaxis=dict(showgrid=False),yaxis=dict(gridcolor="#1d2531"))
+                        paper_bgcolor="rgba(0,0,0,0)",plot_bgcolor="rgba(0,0,0,0)",font=dict(color="#3b4655"),
+                        xaxis=dict(showgrid=False),yaxis=dict(gridcolor="#e3e8ee"))
                     st.plotly_chart(fig,use_container_width=True)
 
                 # ── Estadísticas avanzadas por partido ──────────────
