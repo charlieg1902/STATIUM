@@ -401,6 +401,7 @@ st.markdown(f"""
   .hit-pct.mid {{ color:{BRAND_AMBER}; }}
   .hit-pct.lo  {{ color:#dc2626; }}
   .hit-of    {{ font-family:'IBM Plex Mono',monospace; font-size:.72rem; color:#475569; text-align:right; margin-top:2px; }}
+  @media (max-width: 640px) {{ .hit-pct, .hit-of {{ text-align:left; }} }}
   .hit-chips {{ display:flex; gap:6px; flex-wrap:wrap; margin:6px 0 2px; }}
   .hit-chip  {{ display:inline-flex; align-items:center; gap:5px; font-family:'IBM Plex Mono',monospace; font-size:.70rem; color:#475569; background:#f8fafc; border:1px solid #e2e8f0; border-radius:4px; padding:2px 8px; }}
   .hit-grid  {{ display:grid; grid-template-columns:repeat(auto-fill,minmax(92px,1fr)); gap:8px; margin:10px 0 18px; }}
