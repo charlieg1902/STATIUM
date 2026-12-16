@@ -153,17 +153,24 @@ st.markdown(f"""
   }}
   [data-testid="stMainBlockContainer"] {{ position: relative; z-index: 1; }}
 
-  /* ── Pill controls (period / scope / quick view) ── */
+  /* ── Pill controls (period / scope / quick view) — works on old & new Streamlit DOM ── */
   [data-testid="stRadio"] [role="radiogroup"] {{ gap: 8px !important; flex-wrap: wrap; }}
-  [data-testid="stRadio"] label[data-baseweb="radio"] {{
+  [data-testid="stRadio"] label[data-baseweb="radio"],
+  [data-testid="stRadio"] label[data-testid="stRadioOption"] {{
     background: var(--surface); border: 1px solid var(--border-strong); border-radius: 999px;
     padding: 5px 14px !important; margin: 0 !important; cursor: pointer;
     transition: background .15s ease, border-color .15s ease;
   }}
-  [data-testid="stRadio"] label[data-baseweb="radio"] > div:first-child {{ display: none !important; }}
-  [data-testid="stRadio"] label[data-baseweb="radio"]:hover {{ border-color: var(--brand); }}
-  [data-testid="stRadio"] label[data-baseweb="radio"]:has(input:checked) {{ background: rgba(0,168,107,0.16); border-color: var(--brand); }}
-  [data-testid="stRadio"] label[data-baseweb="radio"]:has(input:checked) p {{ color: var(--brand-ink) !important; font-weight: 700; }}
+  [data-testid="stRadio"] label[data-baseweb="radio"] > div:first-child,
+  [data-testid="stRadio"] label[data-testid="stRadioOption"] > div > div:first-child {{ display: none !important; }}
+  [data-testid="stRadio"] label[data-baseweb="radio"]:hover,
+  [data-testid="stRadio"] label[data-testid="stRadioOption"]:hover {{ border-color: var(--brand); }}
+  [data-testid="stRadio"] label[data-baseweb="radio"]:has(input:checked),
+  [data-testid="stRadio"] label[data-testid="stRadioOption"][data-selected="true"],
+  [data-testid="stRadio"] label[data-testid="stRadioOption"]:has(input:checked) {{ background: rgba(0,168,107,0.16); border-color: var(--brand); }}
+  [data-testid="stRadio"] label[data-baseweb="radio"]:has(input:checked) p,
+  [data-testid="stRadio"] label[data-testid="stRadioOption"][data-selected="true"] p,
+  [data-testid="stRadio"] label[data-testid="stRadioOption"]:has(input:checked) p {{ color: var(--brand-ink) !important; font-weight: 700; }}
   .stButton > button, .stDownloadButton > button {{ border-radius: 999px !important; }}
 
   /* ── Global lively transitions ── */
