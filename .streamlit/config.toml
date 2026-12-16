@@ -2,9 +2,9 @@
 magicEnabled = false
 
 [theme]
-base = "light"
-primaryColor = "#00c896"
-backgroundColor = "#f0f4f8"
-secondaryBackgroundColor = "#ffffff"
-textColor = "#0f172a"
+base = "dark"
+primaryColor = "#00A86B"
+backgroundColor = "#0A0D12"
+secondaryBackgroundColor = "#11161d"
+textColor = "#e8edf3"
 font = "sans serif"

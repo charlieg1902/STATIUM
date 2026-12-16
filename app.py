@@ -37,6 +37,11 @@ GREEN_600 = "#00A86B"   # = BRAND_GREEN, kept for continuity
 GREEN_700 = "#008a58"
 GREEN_900 = "#004d31"
 
+# Dark-theme helpers (STATIUM terminal): text tones that stay legible on Carbon Black
+STEEL_TEXT = "#a9b4c2"
+SURFACE    = "#11161d"
+BORDER     = "#222c39"
+
 # ── Icon System — inline SVG, 24x24 grid, stroke-based ───────
 # Naming: icon-[category]-[name]. Grid 24x24, stroke-width 2, currentColor.
 # Replaces emoji across the UI for a consistent, scalable visual language.
@@ -93,7 +98,7 @@ def icon(name, size=16, color="currentColor", stroke_width=2, cls=""):
 # Logo SVG — STATIUM icon: stadium ring + brand triangle
 LOGO_SVG = """
 <svg width="52" height="52" viewBox="0 0 52 52" xmlns="http://www.w3.org/2000/svg">
-  <rect width="52" height="52" rx="13" fill="#0A0D12"/>
+  <rect x="0.5" y="0.5" width="51" height="51" rx="13" fill="#0A0D12" stroke="#2f3b4b"/>
   <ellipse cx="26" cy="22" rx="15" ry="7.5" fill="none" stroke="#00A86B" stroke-width="2"/>
   <line x1="11" y1="22" x2="11" y2="30" stroke="#00A86B" stroke-width="2" stroke-linecap="round"/>
   <line x1="41" y1="22" x2="41" y2="30" stroke="#00A86B" stroke-width="2" stroke-linecap="round"/>
@@ -117,12 +122,49 @@ st.markdown(f"""
   html, body, [class*="css"] {{ font-family: 'Space Grotesk', sans-serif !important; }}
   * {{ scroll-behavior: smooth; }}
 
-  /* ── Signature texture: radar-grid, echoes the logo's rings ── */
-  .main, [data-testid="stMain"], [data-testid="stAppViewContainer"] {{
-    background-image:
-      radial-gradient(rgba(0,168,107,0.14) 1.1px, transparent 1.1px) !important;
-    background-size: 24px 24px !important;
+  /* ── Dark terminal tokens (layered surfaces, one accent) ── */
+  :root {{
+    --bg:#0A0D12; --surface:#11161d; --surface-2:#161c25; --surface-3:#1d2531;
+    --border:#222c39; --border-strong:#2f3b4b;
+    --text:#e8edf3; --text-soft:#c3ccd8; --text-muted:#8b98a8; --text-dim:#5f6b7b;
+    --brand:{BRAND_GREEN}; --brand-ink:#7be3b8;
+    --hit-bg:#0d2b21; --hit-border:#1fb871; --miss-bg:#33171a; --miss-border:#e5473e;
   }}
+  h1, h2, h3, h4 {{ font-family:'Space Grotesk',sans-serif !important; font-weight:800 !important; letter-spacing:-0.5px; color:var(--text); }}
+
+  /* ── Signature texture: green halftone that fades out below the header ── */
+  [data-testid="stMain"] {{ position: relative; }}
+  [data-testid="stMain"]::before {{
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 520px;
+    pointer-events: none; z-index: 0;
+    background-image:
+      radial-gradient(rgba(0,168,107,0.85) 1.9px, transparent 2.3px),
+      radial-gradient(rgba(0,168,107,0.45) 1.1px, transparent 1.4px);
+    background-size: 20px 20px, 10px 10px;
+    background-position: 0 0, 5px 5px;
+    -webkit-mask-image:
+      radial-gradient(ellipse 42% 95% at 0% 0%, #000 0%, rgba(0,0,0,0.45) 55%, transparent 100%),
+      radial-gradient(ellipse 42% 95% at 100% 0%, #000 0%, rgba(0,0,0,0.45) 55%, transparent 100%),
+      radial-gradient(ellipse 60% 55% at 50% 0%, rgba(0,0,0,0.35) 0%, transparent 100%);
+            mask-image:
+      radial-gradient(ellipse 42% 95% at 0% 0%, #000 0%, rgba(0,0,0,0.45) 55%, transparent 100%),
+      radial-gradient(ellipse 42% 95% at 100% 0%, #000 0%, rgba(0,0,0,0.45) 55%, transparent 100%),
+      radial-gradient(ellipse 60% 55% at 50% 0%, rgba(0,0,0,0.35) 0%, transparent 100%);
+  }}
+  [data-testid="stMainBlockContainer"] {{ position: relative; z-index: 1; }}
+
+  /* ── Pill controls (period / scope / quick view) ── */
+  [data-testid="stRadio"] [role="radiogroup"] {{ gap: 8px !important; flex-wrap: wrap; }}
+  [data-testid="stRadio"] label[data-baseweb="radio"] {{
+    background: var(--surface); border: 1px solid var(--border-strong); border-radius: 999px;
+    padding: 5px 14px !important; margin: 0 !important; cursor: pointer;
+    transition: background .15s ease, border-color .15s ease;
+  }}
+  [data-testid="stRadio"] label[data-baseweb="radio"] > div:first-child {{ display: none !important; }}
+  [data-testid="stRadio"] label[data-baseweb="radio"]:hover {{ border-color: var(--brand); }}
+  [data-testid="stRadio"] label[data-baseweb="radio"]:has(input:checked) {{ background: rgba(0,168,107,0.16); border-color: var(--brand); }}
+  [data-testid="stRadio"] label[data-baseweb="radio"]:has(input:checked) p {{ color: var(--brand-ink) !important; font-weight: 700; }}
+  .stButton > button, .stDownloadButton > button {{ border-radius: 999px !important; }}
 
   /* ── Global lively transitions ── */
   @keyframes fadeIn {{
@@ -241,7 +283,7 @@ st.markdown(f"""
   .stat-logo {{ flex-shrink: 0; }}
   .stat-title {{
     font-size: 2.2rem; font-weight: 800; letter-spacing: 2px;
-    color: {BRAND_DARK};
+    color: var(--text);
     font-family: 'Space Grotesk', sans-serif;
     line-height: 1.1;
   }}
@@ -250,7 +292,7 @@ st.markdown(f"""
     font-size: 0.70rem; font-weight: 500; letter-spacing: 1.5px;
     color: {BRAND_GREEN}; text-transform: uppercase; margin-top: 3px;
   }}
-  .stat-subtitle {{ color: #64748b; font-size: 0.82rem; margin-top: 1px; }}
+  .stat-subtitle {{ color: var(--text-muted); font-size: 0.82rem; margin-top: 1px; }}
 
   /* ── Gradient separator ── */
   .grad-line {{
@@ -261,8 +303,8 @@ st.markdown(f"""
 
   /* ── Stat cards (top metrics) — terminal readout, not admin-template ── */
   .stat-card {{
-    background: white; border-radius: 6px; padding: 14px 18px;
-    border: 1px solid #e2e8f0; border-top: 2px solid {BRAND_GREEN};
+    background: var(--surface); border-radius: 6px; padding: 14px 18px;
+    border: 1px solid var(--border); border-top: 2px solid {BRAND_GREEN};
     text-align: center;
     transition: border-color 0.18s ease, box-shadow 0.18s ease;
     animation: fadeIn 0.35s ease-out both;
@@ -271,8 +313,8 @@ st.markdown(f"""
     border-color: rgba(0,168,107,0.45);
     box-shadow: 0 0 0 1px rgba(0,168,107,0.12);
   }}
-  .stat-card-num  {{ font-size: 1.8rem; font-weight: 800; color: {BRAND_DARK}; font-family: 'IBM Plex Mono', monospace; }}
-  .stat-card-label{{ font-size: 0.72rem; color: #64748b; margin-top: 2px; letter-spacing: .3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
+  .stat-card-num  {{ font-size: 1.8rem; font-weight: 800; color: var(--text); font-family: 'IBM Plex Mono', monospace; }}
+  .stat-card-label{{ font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; letter-spacing: .3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
 
   /* ── Value Bet Cards ── */
   @keyframes slideInUp {{
@@ -281,22 +323,22 @@ st.markdown(f"""
   }}
 
   .vb-card {{
-    background: white; border-radius: 6px; padding: 18px 20px;
+    background: var(--surface); border-radius: 6px; padding: 18px 20px;
     margin-bottom: 12px; position: relative; overflow: hidden;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--border);
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
     animation: slideInUp 0.32s cubic-bezier(.2,.8,.2,1) both;
   }}
-  .vb-card:hover {{ box-shadow: 0 0 0 1px rgba(0,0,0,0.03), 0 3px 10px rgba(0,0,0,0.05); }}
+  .vb-card:hover {{ border-color: var(--border-strong); }}
   .vb-card-high   {{ border-left: 3px solid {BRAND_GREEN}; }}
-  .vb-card-high:hover   {{ border-color: #e2e8f0; border-left-color: {BRAND_GREEN}; box-shadow: 0 0 0 1px rgba(0,168,107,0.18); }}
-  .vb-card-medium {{ border-left: 3px solid {BRAND_STEEL}; }}
-  .vb-card-medium:hover {{ border-color: #e2e8f0; border-left-color: {BRAND_STEEL}; box-shadow: 0 0 0 1px rgba(58,64,74,0.14); }}
+  .vb-card-high:hover   {{ border-color: var(--border); border-left-color: {BRAND_GREEN}; box-shadow: 0 0 0 1px rgba(0,168,107,0.18); }}
+  .vb-card-medium {{ border-left: 3px solid {STEEL_TEXT}; }}
+  .vb-card-medium:hover {{ border-color: var(--border); border-left-color: {STEEL_TEXT}; box-shadow: 0 0 0 1px rgba(169,180,194,0.18); }}
   .vb-card-low    {{ border-left: 3px solid {BRAND_AMBER}; }}
-  .vb-card-low:hover    {{ border-color: #e2e8f0; border-left-color: {BRAND_AMBER}; box-shadow: 0 0 0 1px rgba(217,119,6,0.16); }}
+  .vb-card-low:hover    {{ border-color: var(--border); border-left-color: {BRAND_AMBER}; box-shadow: 0 0 0 1px rgba(217,119,6,0.16); }}
 
-  .vb-match   {{ font-size: 1.05rem; font-weight: 700; color: {BRAND_DARK}; margin: 0; font-family: 'Space Grotesk', sans-serif; }}
-  .vb-meta    {{ font-size: 0.77rem; color: #64748b; margin-top: 3px; font-family: 'IBM Plex Mono', monospace; }}
+  .vb-match   {{ font-size: 1.05rem; font-weight: 700; color: var(--text); margin: 0; font-family: 'Space Grotesk', sans-serif; }}
+  .vb-meta    {{ font-size: 0.77rem; color: var(--text-muted); margin-top: 3px; font-family: 'IBM Plex Mono', monospace; }}
   .vb-ctx-row {{ display: flex; gap: 6px; margin: 8px 0; flex-wrap: wrap; }}
 
   /* ── EV Badge — premium, not casino ── */
@@ -306,18 +348,18 @@ st.markdown(f"""
     padding: 5px 14px; border-radius: 4px;
     font-family: 'IBM Plex Mono', monospace; letter-spacing: .5px;
   }}
-  .ev-high   {{ background: rgba(0,168,107,0.10); color: {BRAND_GREEN}; border: 1px solid rgba(0,168,107,0.28); }}
-  .ev-medium {{ background: rgba(58,64,74,0.07);  color: {BRAND_STEEL}; border: 1px solid rgba(58,64,74,0.22); }}
-  .ev-low    {{ background: rgba(217,119,6,0.09); color: {BRAND_AMBER}; border: 1px solid rgba(217,119,6,0.25); }}
+  .ev-high   {{ background: rgba(0,168,107,0.14); color: var(--brand-ink); border: 1px solid rgba(0,168,107,0.28); }}
+  .ev-medium {{ background: rgba(169,180,194,0.10);  color: {STEEL_TEXT}; border: 1px solid rgba(169,180,194,0.28); }}
+  .ev-low    {{ background: rgba(217,119,6,0.14); color: #f0a64a; border: 1px solid rgba(217,119,6,0.25); }}
 
   .conf-tag {{
     font-size: 0.70rem; font-weight: 600; padding: 2px 9px;
     border-radius: 4px; display: inline-block;
     font-family: 'IBM Plex Mono', monospace; letter-spacing: .3px;
   }}
-  .conf-high   {{ background: rgba(0,168,107,0.09); color: {BRAND_GREEN}; border: 1px solid rgba(0,168,107,0.25); }}
-  .conf-medium {{ background: rgba(58,64,74,0.07);  color: {BRAND_STEEL}; border: 1px solid rgba(58,64,74,0.20); }}
-  .conf-low    {{ background: rgba(217,119,6,0.09); color: {BRAND_AMBER}; border: 1px solid rgba(217,119,6,0.22); }}
+  .conf-high   {{ background: rgba(0,168,107,0.14); color: var(--brand-ink); border: 1px solid rgba(0,168,107,0.25); }}
+  .conf-medium {{ background: rgba(169,180,194,0.10);  color: {STEEL_TEXT}; border: 1px solid rgba(169,180,194,0.26); }}
+  .conf-low    {{ background: rgba(217,119,6,0.14); color: #f0a64a; border: 1px solid rgba(217,119,6,0.22); }}
 
   .vb-bk-tag {{
     font-size: 0.60rem; color: #94a3b8; margin-top: 3px;
@@ -326,30 +368,30 @@ st.markdown(f"""
   }}
 
   .vb-details {{
-    font-size: 0.82rem; color: #475569; margin-top: 10px;
+    font-size: 0.82rem; color: var(--text-soft); margin-top: 10px;
     display: flex; flex-wrap: wrap; gap: 14px;
   }}
   .vb-detail-item {{ display: flex; flex-direction: column; }}
   .vb-detail-label {{ font-size: 0.63rem; color: #94a3b8; text-transform: uppercase; letter-spacing: .6px; font-family: 'IBM Plex Mono', monospace; }}
-  .vb-detail-val   {{ font-weight: 600; color: {BRAND_DARK}; font-size: 0.90rem; font-family: 'IBM Plex Mono', monospace; }}
+  .vb-detail-val   {{ font-weight: 600; color: var(--text); font-size: 0.90rem; font-family: 'IBM Plex Mono', monospace; }}
   .vb-detail-val.green {{ color: {BRAND_GREEN}; }}
-  .vb-detail-val.blue  {{ color: {BRAND_STEEL}; }}
+  .vb-detail-val.blue  {{ color: {STEEL_TEXT}; }}
 
   /* ── Context badges ── */
   .ctx-badge  {{ display:inline-block; font-size:.70rem; font-weight:600; padding:2px 9px; border-radius:4px; font-family:'Space Grotesk',sans-serif; }}
-  .ctx-title      {{ background:#fef9c3; color:#854d0e; border:1px solid #fde047; }}
-  .ctx-champion   {{ background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; }}
-  .ctx-champ-won  {{ background:rgba(0,168,107,0.10); color:{BRAND_GREEN}; border:1px solid rgba(0,168,107,0.28); }}
-  .ctx-europa     {{ background:rgba(0,168,107,0.08); color:{BRAND_GREEN}; border:1px solid rgba(0,168,107,0.22); }}
-  .ctx-mid        {{ background:#f8fafc; color:#64748b; border:1px solid #e2e8f0; }}
-  .ctx-dead       {{ background:#f8fafc; color:#94a3b8; border:1px solid #e2e8f0; font-style:italic; }}
-  .ctx-nearrel    {{ background:#fff7ed; color:#c2410c; border:1px solid #fed7aa; }}
-  .ctx-relegation {{ background:#fef2f2; color:#dc2626; border:1px solid #fecaca; }}
+  .ctx-title      {{ background:rgba(250,204,21,0.12); color:#f5d66a; border:1px solid rgba(250,204,21,0.35); }}
+  .ctx-champion   {{ background:rgba(59,130,246,0.14); color:#8db9ff; border:1px solid rgba(59,130,246,0.38); }}
+  .ctx-champ-won  {{ background:rgba(0,168,107,0.14); color:var(--brand-ink); border:1px solid rgba(0,168,107,0.35); }}
+  .ctx-europa     {{ background:rgba(0,168,107,0.10); color:var(--brand-ink); border:1px solid rgba(0,168,107,0.28); }}
+  .ctx-mid        {{ background:var(--surface-2); color:var(--text-muted); border:1px solid var(--border); }}
+  .ctx-dead       {{ background:var(--surface-2); color:#94a3b8; border:1px solid var(--border); font-style:italic; }}
+  .ctx-nearrel    {{ background:rgba(249,115,22,0.13); color:#ffa56b; border:1px solid rgba(249,115,22,0.38); }}
+  .ctx-relegation {{ background:rgba(239,68,68,0.13); color:#ff8f87; border:1px solid rgba(239,68,68,0.38); }}
 
   /* ── Context alert ── */
   .ctx-alert {{
-    background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px;
-    padding: 6px 12px; font-size: .78rem; color: #92400e; margin-top: 8px;
+    background: rgba(217,119,6,0.12); border: 1px solid rgba(217,119,6,0.40); border-radius: 6px;
+    padding: 6px 12px; font-size: .78rem; color: #f3c27a; margin-top: 8px;
     font-family: 'Space Grotesk', sans-serif;
   }}
 
@@ -361,7 +403,7 @@ st.markdown(f"""
     flex-shrink: 0;
   }}
   .vb-odds-lbl {{
-    font-size: 0.58rem; color: #64748b; text-transform: uppercase;
+    font-size: 0.58rem; color: var(--text-muted); text-transform: uppercase;
     letter-spacing: 1.2px; font-family: 'IBM Plex Mono', monospace;
     margin-bottom: 2px;
   }}
@@ -370,7 +412,7 @@ st.markdown(f"""
     font-family: 'IBM Plex Mono', monospace; letter-spacing: -1px;
   }}
   .vb-ev-sub {{
-    font-size: 0.70rem; color: #3A404A; font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.70rem; color: var(--text-muted); font-family: 'IBM Plex Mono', monospace;
     margin-top: 4px; font-weight: 600;
   }}
 
@@ -383,41 +425,41 @@ st.markdown(f"""
   }}
   .pod-tag   {{ font-family:'IBM Plex Mono',monospace; font-size:.66rem; letter-spacing:1.4px; color:{BRAND_GREEN}; font-weight:600; }}
   .pod-match {{ font-family:'Space Grotesk',sans-serif; font-size:1.25rem; font-weight:700; color:#f1f5f9; margin-top:6px; }}
-  .pod-vs    {{ color:#64748b; font-weight:400; font-size:.9rem; }}
+  .pod-vs    {{ color:var(--text-muted); font-weight:400; font-size:.9rem; }}
   .pod-sub   {{ font-family:'IBM Plex Mono',monospace; font-size:.74rem; color:#94a3b8; margin-top:3px; }}
   .pod-row   {{ display:flex; justify-content:space-between; align-items:center; gap:16px; margin-top:14px; flex-wrap:wrap; }}
   .pod-market{{ font-family:'Space Grotesk',sans-serif; font-size:1.5rem; font-weight:700; color:#ffffff; }}
   .pod-meta  {{ font-family:'IBM Plex Mono',monospace; font-size:.70rem; color:#94a3b8; font-weight:500; margin-top:4px; }}
   .pod-odds  {{ text-align:center; border:1px solid rgba(0,168,107,0.45); border-radius:6px; padding:8px 18px; }}
-  .pod-odds-lbl {{ font-family:'IBM Plex Mono',monospace; font-size:.58rem; letter-spacing:1.2px; color:#64748b; }}
+  .pod-odds-lbl {{ font-family:'IBM Plex Mono',monospace; font-size:.58rem; letter-spacing:1.2px; color:var(--text-muted); }}
   .pod-odds-num {{ font-family:'IBM Plex Mono',monospace; font-size:2.2rem; font-weight:700; color:{BRAND_GREEN}; line-height:1.1; }}
 
   /* ── Tendencias: % de acierto histórico + grilla de partidos ── */
   .hit-head  {{ display:flex; align-items:flex-end; justify-content:space-between; gap:12px; flex-wrap:wrap; margin:6px 0 10px; }}
-  .hit-team  {{ font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:1.1rem; color:{BRAND_DARK}; }}
-  .hit-sub   {{ font-family:'IBM Plex Mono',monospace; font-size:.72rem; color:#64748b; margin-top:2px; }}
+  .hit-team  {{ font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:1.1rem; color: var(--text); }}
+  .hit-sub   {{ font-family:'IBM Plex Mono',monospace; font-size:.72rem; color:var(--text-muted); margin-top:2px; }}
   .hit-pct   {{ font-family:'IBM Plex Mono',monospace; font-weight:700; font-size:2.6rem; line-height:1; text-align:right; }}
-  .hit-pct.hi  {{ color:{GREEN_600}; }}
+  .hit-pct.hi  {{ color:#3fd08e; }}
   .hit-pct.mid {{ color:{BRAND_AMBER}; }}
-  .hit-pct.lo  {{ color:#dc2626; }}
-  .hit-of    {{ font-family:'IBM Plex Mono',monospace; font-size:.72rem; color:#475569; text-align:right; margin-top:2px; }}
+  .hit-pct.lo  {{ color:#f2776f; }}
+  .hit-of    {{ font-family:'IBM Plex Mono',monospace; font-size:.72rem; color:var(--text-soft); text-align:right; margin-top:2px; }}
   @media (max-width: 640px) {{ .hit-pct, .hit-of {{ text-align:left; }} }}
   .hit-chips {{ display:flex; gap:6px; flex-wrap:wrap; margin:6px 0 2px; }}
-  .hit-chip  {{ display:inline-flex; align-items:center; gap:5px; font-family:'IBM Plex Mono',monospace; font-size:.70rem; color:#475569; background:#f8fafc; border:1px solid #e2e8f0; border-radius:4px; padding:2px 8px; }}
+  .hit-chip  {{ display:inline-flex; align-items:center; gap:5px; font-family:'IBM Plex Mono',monospace; font-size:.70rem; color:var(--text-soft); background:var(--surface-2); border:1px solid var(--border); border-radius:4px; padding:2px 8px; }}
   .hit-grid  {{ display:grid; grid-template-columns:repeat(auto-fill,minmax(92px,1fr)); gap:8px; margin:10px 0 18px; }}
   .hit-card  {{ border-radius:6px; padding:7px 7px 6px; text-align:center; border:1px solid; animation: fadeIn 0.3s ease-out both; }}
-  .hit-ok    {{ background:{GREEN_50}; border-color:rgba(0,168,107,0.45); }}
-  .hit-no    {{ background:#fef2f2; border-color:#fecaca; }}
-  .hit-opp   {{ font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:.72rem; color:#334155; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }}
-  .hit-top   {{ font-family:'IBM Plex Mono',monospace; font-size:.62rem; color:#64748b; margin-top:1px; }}
-  .hit-val   {{ font-family:'IBM Plex Mono',monospace; font-weight:700; font-size:1.35rem; color:{BRAND_DARK}; margin:3px 0 5px; }}
+  .hit-ok    {{ background:var(--hit-bg); border-color:var(--hit-border); }}
+  .hit-no    {{ background:var(--miss-bg); border-color:var(--miss-border); }}
+  .hit-opp   {{ font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:.72rem; color:var(--text-soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }}
+  .hit-top   {{ font-family:'IBM Plex Mono',monospace; font-size:.62rem; color:var(--text-muted); margin-top:1px; }}
+  .hit-val   {{ font-family:'IBM Plex Mono',monospace; font-weight:700; font-size:1.35rem; color: var(--text); margin:3px 0 5px; }}
   .hit-bar   {{ height:20px; border-radius:4px; display:flex; align-items:center; justify-content:center; }}
   .hit-ok .hit-bar {{ background:{GREEN_600}; }}
   .hit-no .hit-bar {{ background:#ef4444; }}
   .tz-conf   {{ display:flex; align-items:center; gap:8px; border:1px solid; border-radius:6px; padding:9px 12px; margin:10px 0 4px; font-family:'Space Grotesk',sans-serif; font-size:.84rem; font-weight:600; }}
-  .tz-conf.ok   {{ background:{GREEN_50}; border-color:{GREEN_600}; color:{GREEN_900}; }}
-  .tz-conf.warn {{ background:#fffbeb; border-color:#fde68a; color:#92400e; }}
-  .tz-conf.mid  {{ background:#f8fafc; border-color:#e2e8f0; color:#475569; }}
+  .tz-conf.ok   {{ background:rgba(0,168,107,0.12); border-color:{GREEN_600}; color:var(--brand-ink); }}
+  .tz-conf.warn {{ background:rgba(217,119,6,0.12); border-color:rgba(217,119,6,0.40); color:#f3c27a; }}
+  .tz-conf.mid  {{ background:var(--surface-2); border-color:var(--border); color:var(--text-soft); }}
 
   /* ── Compact prob bar (inside card) ── */
   .card-prob-bar {{
@@ -439,15 +481,15 @@ st.markdown(f"""
   .prob-pills {{ display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; }}
   .prob-pill {{
     display:flex; align-items:center; gap:5px; padding:3px 10px;
-    background:#f8fafc; border-radius:6px; font-size:.76rem;
-    border:1px solid #e2e8f0; font-family:'IBM Plex Mono',monospace;
+    background:var(--surface-2); border-radius:6px; font-size:.76rem;
+    border:1px solid var(--border); font-family:'IBM Plex Mono',monospace;
   }}
   .prob-pill-dot {{ width:7px; height:7px; border-radius:50%; flex-shrink:0; }}
   .pp-green  {{ background:{BRAND_GREEN}; }}
   .pp-blue   {{ background:{BRAND_STEEL}; }}
   .pp-orange {{ background:#f97316; }}
   .pp-purple {{ background:{BRAND_BLUE}; }}
-  .prob-pill-val {{ font-weight:600; color:{BRAND_DARK}; }}
+  .prob-pill-val {{ font-weight:600; color: var(--text); }}
 
   /* ── Form badges ── */
   .form-badge {{ display:inline-block; width:24px; height:24px; border-radius:4px; text-align:center; line-height:24px; font-size:11px; font-weight:700; color:white; margin:1px; font-family:'Space Grotesk',sans-serif; }}
@@ -456,7 +498,7 @@ st.markdown(f"""
   .fb-l {{ background:#ef4444; }}
 
   /* ── Sidebar ── */
-  [data-testid="stSidebar"] {{ background: white !important; }}
+  [data-testid="stSidebar"] {{ background: var(--surface) !important; border-right: 1px solid var(--border); }}
 
   /* ── Tabs ── */
   [data-testid="stTabs"] button {{ font-weight:600; font-family:'Space Grotesk',sans-serif !important; }}
@@ -468,7 +510,7 @@ st.markdown(f"""
   .footer {{
     text-align:center; color:#94a3b8; font-size:.73rem;
     margin-top:2.5rem; padding-top:1rem;
-    border-top: 1px solid #e2e8f0;
+    border-top: 1px solid var(--border);
   }}
 </style>
 """, unsafe_allow_html=True)
@@ -515,11 +557,11 @@ LEAGUES = {
 }
 
 LEAGUE_THEMES = {
-    "🇬🇧 Premier League": {"accent":"#37003c","light":"rgba(55,0,60,0.07)","bg":"rgba(55,0,60,0.025)"},
+    "🇬🇧 Premier League": {"accent":"#8a3ea0","light":"rgba(138,62,160,0.10)","bg":"rgba(138,62,160,0.03)"},
     "🇪🇸 La Liga":         {"accent":"#FF4B00","light":"rgba(255,75,0,0.08)","bg":"rgba(255,75,0,0.020)"},
-    "🇮🇹 Serie A":         {"accent":"#024494","light":"rgba(2,68,148,0.08)","bg":"rgba(2,68,148,0.025)"},
+    "🇮🇹 Serie A":         {"accent":"#2f7be0","light":"rgba(47,123,224,0.10)","bg":"rgba(47,123,224,0.03)"},
     "🇩🇪 Bundesliga":      {"accent":"#d20515","light":"rgba(210,5,21,0.08)","bg":"rgba(210,5,21,0.020)"},
-    "🇫🇷 Ligue 1":         {"accent":"#1e3e73","light":"rgba(30,62,115,0.08)","bg":"rgba(30,62,115,0.025)"},
+    "🇫🇷 Ligue 1":         {"accent":"#4a7fd4","light":"rgba(74,127,212,0.10)","bg":"rgba(74,127,212,0.03)"},
 }
 
 def _season_start_year():
@@ -543,7 +585,7 @@ def _sidebar_banner_html():
             f'<span style="font-size:1.1rem">{icon("globe",18,BRAND_GREEN)}</span>'
             '<div><div style="font-size:.68rem;font-weight:700;color:#00A86B;letter-spacing:.4px;'
             'font-family:\'IBM Plex Mono\',monospace">EN VIVO · FOCO MUNDIAL 2026</div>'
-            '<div style="font-size:.65rem;color:#64748b;margin-top:1px">Las grandes ligas están en receso de temporada</div>'
+            '<div style="font-size:.65rem;color:var(--text-muted);margin-top:1px">Las grandes ligas están en receso de temporada</div>'
             '</div>'
         )
     elif now.month == 7:
@@ -552,7 +594,7 @@ def _sidebar_banner_html():
             f'<span style="font-size:1.1rem">{icon("clock",18,"#f59e0b")}</span>'
             '<div><div style="font-size:.68rem;font-weight:700;color:#f59e0b;letter-spacing:.4px;'
             f'font-family:\'IBM Plex Mono\',monospace">PRETEMPORADA · {_season_label()}</div>'
-            '<div style="font-size:.65rem;color:#64748b;margin-top:1px">Las ligas arrancan en agosto</div>'
+            '<div style="font-size:.65rem;color:var(--text-muted);margin-top:1px">Las ligas arrancan en agosto</div>'
             '</div>'
         )
     else:
@@ -561,7 +603,7 @@ def _sidebar_banner_html():
             '<span style="font-size:1.1rem">⚽</span>'
             '<div><div style="font-size:.68rem;font-weight:700;color:#00A86B;letter-spacing:.4px;'
             f'font-family:\'IBM Plex Mono\',monospace">TEMPORADA {_season_label()} · EN CURSO</div>'
-            '<div style="font-size:.65rem;color:#64748b;margin-top:1px">Análisis en tiempo real</div>'
+            '<div style="font-size:.65rem;color:var(--text-muted);margin-top:1px">Análisis en tiempo real</div>'
             '</div>'
         )
 
@@ -1644,7 +1686,7 @@ def get_stats(history):
 def streak_html(streak_count, streak_type):
     if streak_count == 0 or streak_type is None:
         return (
-            '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:18px;text-align:center">'
+            '<div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:18px;text-align:center">'
             '<div style="font-size:.65rem;letter-spacing:1px;color:#94a3b8;font-family:\'IBM Plex Mono\',monospace;margin-bottom:6px">RACHA ACTIVA</div>'
             '<div style="font-size:1.8rem;color:#94a3b8">—</div>'
             '<div style="font-size:.72rem;color:#94a3b8;margin-top:4px">Sin historial resuelto</div>'
@@ -1660,7 +1702,7 @@ def streak_html(streak_count, streak_type):
     return (
         f'<div style="background:{bg};border:1px solid {border};border-radius:12px;padding:18px;text-align:center">'
         f'<div style="font-size:.63rem;letter-spacing:1.2px;color:{color};font-family:\'IBM Plex Mono\',monospace;margin-bottom:6px">{label}</div>'
-        f'<div style="font-size:3rem;font-weight:700;color:{BRAND_DARK};font-family:\'IBM Plex Mono\',monospace;line-height:1">{streak_count}</div>'
+        f'<div style="font-size:3rem;font-weight:700;color: var(--text);font-family:\'IBM Plex Mono\',monospace;line-height:1">{streak_count}</div>'
         f'<div style="margin-top:8px">{icons}</div>'
         f'</div>'
     )
@@ -1692,7 +1734,7 @@ def calendar_html_grid(history, year, month):
             is_today = ds == today_str
 
             if not dp:
-                bg, border_c = "#f8fafc", "#e2e8f0"
+                bg, border_c = "var(--surface-2)", "var(--border)"
                 dot = ""
             else:
                 hits    = sum(1 for p in dp if p["result"]=="hit")
@@ -1707,20 +1749,20 @@ def calendar_html_grid(history, year, month):
                     bg, border_c = "rgba(217,119,6,0.11)", "rgba(217,119,6,0.30)"
                 else:
                     bg, border_c = "rgba(26,111,168,0.09)", "rgba(26,111,168,0.25)"
-                dot = f'<div style="font-size:.58rem;color:#64748b;font-family:\'IBM Plex Mono\',monospace">{n}p</div>'
+                dot = f'<div style="font-size:.58rem;color:var(--text-muted);font-family:\'IBM Plex Mono\',monospace">{n}p</div>'
 
             today_ring = "box-shadow:0 0 0 2px #00A86B;" if is_today else ""
             cells += (
                 f'<div style="background:{bg};border:1px solid {border_c};border-radius:6px;'
                 f'padding:5px 2px;text-align:center;min-height:42px;{today_ring}">'
-                f'<div style="font-size:.72rem;font-weight:600;color:{BRAND_DARK};font-family:\'IBM Plex Mono\',monospace">{day}</div>'
+                f'<div style="font-size:.72rem;font-weight:600;color: var(--text);font-family:\'IBM Plex Mono\',monospace">{day}</div>'
                 f'{dot}</div>'
             )
 
     legend = (
         '<div style="display:flex;gap:12px;margin-top:10px;flex-wrap:wrap">'
         + "".join(
-            f'<div style="display:flex;align-items:center;gap:4px;font-size:.65rem;color:#64748b">'
+            f'<div style="display:flex;align-items:center;gap:4px;font-size:.65rem;color:var(--text-muted)">'
             f'<div style="width:9px;height:9px;border-radius:2px;background:{bg};border:1px solid {bc}"></div>{lbl}</div>'
             for lbl,bg,bc in [
                 ("Hit","rgba(0,168,107,0.15)","rgba(0,168,107,0.35)"),
@@ -1733,8 +1775,8 @@ def calendar_html_grid(history, year, month):
     )
 
     return (
-        f'<div style="background:white;border-radius:14px;padding:18px 18px 14px;border:1px solid #e2e8f0;box-shadow:0 2px 12px rgba(0,0,0,0.05)">'
-        f'<div style="font-size:.72rem;font-weight:700;color:{BRAND_DARK};font-family:\'Space Grotesk\',sans-serif;letter-spacing:.5px;margin-bottom:12px">{month_name} {year}</div>'
+        f'<div style="background: var(--surface);border-radius:14px;padding:18px 18px 14px;border:1px solid var(--border);box-shadow:0 2px 12px rgba(0,0,0,0.05)">'
+        f'<div style="font-size:.72rem;font-weight:700;color: var(--text);font-family:\'Space Grotesk\',sans-serif;letter-spacing:.5px;margin-bottom:12px">{month_name} {year}</div>'
         f'<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:4px">{hdr}</div>'
         f'<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px">{cells}</div>'
         f'{legend}'
@@ -1797,10 +1839,10 @@ def match_dates_calendar_html(upcoming, selected_date_str=None):
                 if is_sel:
                     bg = "#00A86B"; txt_c = "white"; border = ""
                 elif n:
-                    bg = "rgba(0,168,107,0.11)"; txt_c = "#0A0D12"
+                    bg = "rgba(0,168,107,0.11)"; txt_c = "var(--text)"
                     border = "border:1.5px solid rgba(0,168,107,0.40);"
                 elif is_today:
-                    bg = "rgba(26,111,168,0.09)"; txt_c = "#0A0D12"
+                    bg = "rgba(26,111,168,0.09)"; txt_c = "var(--text)"
                     border = "border:1.5px solid rgba(26,111,168,0.35);"
                 else:
                     bg = "transparent"; txt_c = "#94a3b8"; border = "border:1px solid transparent;"
@@ -1821,7 +1863,7 @@ def match_dates_calendar_html(upcoming, selected_date_str=None):
 
         month_blocks.append(
             f'<div style="margin-bottom:14px">'
-            f'<div style="font-size:.63rem;font-weight:700;color:#0A0D12;'
+            f'<div style="font-size:.63rem;font-weight:700;color: var(--text);'
             f'font-family:Space Grotesk,sans-serif;letter-spacing:.5px;margin-bottom:6px">'
             f'{month_label} {year}</div>'
             f'<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:2px">{hdr_row}</div>'
@@ -1830,8 +1872,8 @@ def match_dates_calendar_html(upcoming, selected_date_str=None):
         )
 
     return (
-        f'<div style="background:white;border-radius:14px;padding:16px 14px 10px;'
-        f'border:1px solid #e2e8f0;box-shadow:0 2px 8px rgba(0,0,0,0.04)">'
+        f'<div style="background: var(--surface);border-radius:14px;padding:16px 14px 10px;'
+        f'border:1px solid var(--border);box-shadow:0 2px 8px rgba(0,0,0,0.04)">'
         + "".join(month_blocks)
         + f'<div style="font-size:.60rem;color:#94a3b8;margin-top:2px">'
           f'<span style="display:inline-block;width:8px;height:8px;border-radius:50%;'
@@ -1868,7 +1910,7 @@ def _sidebar_cal_html(year, month, match_counts: dict, selected_date_str=None):
             if is_sel:
                 bg = "#00A86B"; txt_c = "white"; extra = ""
             elif n:
-                bg = "rgba(0,168,107,0.12)"; txt_c = "#0A0D12"
+                bg = "rgba(0,168,107,0.12)"; txt_c = "var(--text)"
                 extra = "border:1.5px solid rgba(0,168,107,0.40);"
             elif is_today:
                 bg = "rgba(26,111,168,0.09)"; txt_c = "#1a6fa8"
@@ -1895,10 +1937,10 @@ def _sidebar_cal_html(year, month, match_counts: dict, selected_date_str=None):
         f'<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:2px">{hdr}</div>'
         f'<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px">{cells}</div>'
         f'<div style="display:flex;gap:10px;margin-top:8px;flex-wrap:wrap">'
-        f'<div style="display:flex;align-items:center;gap:4px;font-size:.60rem;color:#64748b">'
+        f'<div style="display:flex;align-items:center;gap:4px;font-size:.60rem;color:var(--text-muted)">'
         f'<div style="width:8px;height:8px;border-radius:2px;background:rgba(0,168,107,0.15);'
         f'border:1px solid rgba(0,168,107,0.40)"></div>Partidos</div>'
-        f'<div style="display:flex;align-items:center;gap:4px;font-size:.60rem;color:#64748b">'
+        f'<div style="display:flex;align-items:center;gap:4px;font-size:.60rem;color:var(--text-muted)">'
         f'<div style="width:8px;height:8px;border-radius:2px;background:#00A86B"></div>Seleccionado</div>'
         f'</div></div>'
     )
@@ -2156,119 +2198,52 @@ def _corner_shot_detail_html(vb):
     return "".join(parts)
 
 def vb_card_html(vb, idx=0):
-    try:
-        return _vb_card_html_inner(vb, idx)
-    except Exception as _e:
-        return f'<div style="color:red;padding:12px;border:1px solid red;border-radius:8px;margin:6px 0"><b>Error en tarjeta:</b> {_e}</div>'
-
-def _vb_card_html_inner(vb, idx=0):
-    # TEST — si ves esto, la función se llama correctamente
-    _home = vb.get("home","?")
-    _away = vb.get("away","?")
-    _odds = vb.get("bk_odds","?")
-    _label = vb.get("label","?")
-    _prob  = round(vb.get("model_p",0)*100)
-    return (
-        f'<div style="border:2px solid #00A86B;border-radius:12px;padding:16px;margin:8px 0;background:white">'
-        f'<b>{_home} vs {_away}</b> — {_label}<br>'
-        f'Cuota: <b>{_odds}</b> &nbsp;|&nbsp; Prob: {_prob}%'
-        f'</div>'
-    )
-    date_str = fmt_match_dt(vb["date"])
-    hctx, actx = vb["home_ctx"], vb["away_ctx"]
-    ev_pct   = vb["ev"]*100
-    edge_pp  = vb["edge"]*100
-    delay    = idx * 0.07  # staggered animation
-
-    alert_html=""
-    for a in vb.get("ctx_alerts",[]):
-        alert_html+=f'<div class="ctx-alert">{_alert_html_icon(a)}</div>'
-
-    # Compact 1X2 probability bar — single line to avoid Streamlit markdown code-block interpretation
-    prob_html = ""
-    p = vb.get("probs")
-    if p:
-        h_pct = p["home_win"]*100
-        d_pct = p["draw"]*100
-        a_pct = p["away_win"]*100
-        lam_h  = p["lam_h"]
-        lam_a  = p["lam_a"]
-        o25    = f"{p['over25']*100:.0f}%"
-        btts   = f"{p['btts']*100:.0f}%"
-        prob_html = (
-            f'<div style="margin:12px 0 6px">'
-            f'<div style="font-size:.66rem;color:#94a3b8;text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px">'
-            f'xG: <b>{lam_h}</b> – <b>{lam_a}</b> &nbsp;|&nbsp; Over 2.5: <b>{o25}</b> &nbsp;|&nbsp; BTTS: <b>{btts}</b>'
-            f'</div>'
-            f'<div class="card-prob-bar">'
-            f'<div class="cpb-home" style="width:{h_pct:.1f}%">{h_pct:.0f}%</div>'
-            f'<div class="cpb-draw" style="width:{d_pct:.1f}%">{d_pct:.0f}%</div>'
-            f'<div class="cpb-away" style="width:{a_pct:.1f}%">{a_pct:.0f}%</div>'
-            f'</div></div>'
-        )
-
-    # Mini form row — single line
-    form_h = vb.get("home_form", [])
-    form_a = vb.get("away_form", [])
-    form_html = ""
-    if form_h or form_a:
-        fh_badges = render_form_mini(form_h)
-        fa_badges = render_form_mini(form_a)
-        form_html = (
-            f'<div style="display:flex;gap:18px;margin-top:8px;align-items:center;flex-wrap:wrap">'
-            f'<div style="display:flex;align-items:center;gap:5px">'
-            f'<span style="font-size:.68rem;color:#94a3b8;white-space:nowrap">Local</span>{fh_badges}'
-            f'</div>'
-            f'<div style="display:flex;align-items:center;gap:5px">'
-            f'<span style="font-size:.68rem;color:#94a3b8;white-space:nowrap">Visit.</span>{fa_badges}'
-            f'</div></div>'
-        )
-
-    xg_h = p["lam_h"] if p else "—"
-    xg_a = p["lam_a"] if p else "—"
-    fair  = round(1/vb["model_p"], 2)
-
-    d_row = (
-        f'<div class="vb-details">'
-        f'<div class="vb-detail-item"><span class="vb-detail-label">Cuota disponible</span><span class="vb-detail-val green">{icon("check-circle",12,BRAND_GREEN)} {vb["bk_odds"]}</span></div>'
-        f'<div class="vb-detail-item"><span class="vb-detail-label">Cuota justa</span><span class="vb-detail-val">{fair}</span></div>'
-        f'<div class="vb-detail-item"><span class="vb-detail-label">P. modelo</span><span class="vb-detail-val">{vb["model_p"]*100:.1f}%</span></div>'
-        f'<div class="vb-detail-item"><span class="vb-detail-label">P. implícita</span><span class="vb-detail-val">{vb["implied"]*100:.1f}%</span></div>'
-        f'<div class="vb-detail-item"><span class="vb-detail-label">Edge</span><span class="vb-detail-val green">+{edge_pp:.1f}pp</span></div>'
-        f'<div class="vb-detail-item"><span class="vb-detail-label">xG Local</span><span class="vb-detail-val blue">{xg_h}</span></div>'
-        f'<div class="vb-detail-item"><span class="vb-detail-label">xG Visit.</span><span class="vb-detail-val blue">{xg_a}</span></div>'
-        f'<div class="vb-detail-item"><span class="vb-detail-label">Kelly 25%</span>'
-        f'<span class="vb-detail-val green">{icon("target",12,BRAND_GREEN)} {vb.get("kelly", 0):.1f}% · {round(vb.get("kelly", 0) / 100 * st.session_state.get("bankroll", 100), 1)}u</span></div>'
-        + _corner_shot_detail_html(vb) +
-        f'</div>'
-    )
-
-    hbadge = ctx_badge_html(hctx)
-    abadge = ctx_badge_html(actx)
-    bk_tag = f'<div class="vb-bk-tag">{vb["bookmaker"]}</div>' if vb.get("bookmaker") else ""
-
-    html = (
-        f'<div class="vb-card vb-card-{vb["conf_key"]}" style="animation-delay:{delay:.2f}s">'
-        f'<p class="vb-match" style="margin:0 0 2px">{vb["home"]} <span style="color:#94a3b8;font-weight:400">vs</span> {vb["away"]}</p>'
-        f'<p class="vb-meta" style="margin:0 0 10px">{icon("calendar",12)} {date_str} &nbsp;·&nbsp; Jornada {vb.get("matchday","?")}</p>'
+    """HTML de una tarjeta de value bet (única fuente de verdad)."""
+    _h = str(vb.get("home","?"))
+    _a = str(vb.get("away","?"))
+    _lbl = str(vb.get("label","?"))
+    _odds = str(vb.get("bk_odds","?"))
+    _prob = int(vb.get("model_p",0)*100)
+    _conf_css = str(vb.get("conf_css","conf-medium"))
+    _conf_icon = str(vb.get("conf_icon","🟡"))
+    _conf_label = str(vb.get("conf_label","Media"))
+    _ck = str(vb.get("conf_key","medium"))
+    _delay = idx * 0.07
+    _date = fmt_match_dt(vb.get("date",""))
+    _md = vb.get("matchday","?")
+    _bk_tag = f'<div class="vb-bk-tag">{vb["bookmaker"]}</div>' if vb.get("bookmaker") else ""
+    _hbadge = ctx_badge_html(vb.get("home_ctx",{"label":"","emoji":"","css":"ctx-mid"}))
+    _abadge = ctx_badge_html(vb.get("away_ctx",{"label":"","emoji":"","css":"ctx-mid"}))
+    _form_h = vb.get("home_form",[])
+    _form_a = vb.get("away_form",[])
+    _fh = render_form_mini(_form_h) if _form_h else ""
+    _fa = render_form_mini(_form_a) if _form_a else ""
+    _form_row = (
+        f'<div style="display:flex;gap:18px;margin-top:8px;align-items:center;flex-wrap:wrap">'
+        f'<div style="display:flex;align-items:center;gap:5px"><span style="font-size:.68rem;color:#94a3b8">Local</span>{_fh}</div>'
+        f'<div style="display:flex;align-items:center;gap:5px"><span style="font-size:.68rem;color:#94a3b8">Visit.</span>{_fa}</div></div>'
+    ) if (_form_h or _form_a) else ""
+    _alert_html = "".join(f'<div class="ctx-alert">{_alert_html_icon(a)}</div>' for a in vb.get("ctx_alerts",[]))
+    _card_html = (
+        f'<div class="vb-card vb-card-{_ck}" style="animation-delay:{_delay:.2f}s">'
+        f'<p class="vb-match" style="margin:0 0 2px">{_h} <span style="color:#94a3b8;font-weight:400">vs</span> {_a}</p>'
+        f'<p class="vb-meta" style="margin:0 0 10px">{icon("calendar",12)} {_date} &nbsp;·&nbsp; Jornada {_md}</p>'
         f'<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px">'
         f'  <div>'
-        f'    <div style="font-size:1.15rem;font-weight:700;color:#0f172a;font-family:\'Space Grotesk\',sans-serif;line-height:1.2">{vb["label"]}</div>'
-        f'    <div style="margin-top:8px"><span class="conf-tag {vb["conf_css"]}">{CONF_ICON_SVG.get(vb["conf_key"],"")} Confianza {vb["conf_label"]}</span></div>'
-        f'    <div style="margin-top:8px" class="vb-ctx-row">{hbadge} <span style="color:#cbd5e1;font-size:.75rem;align-self:center">vs</span> {abadge}</div>'
+        f'    <div style="font-size:1.15rem;font-weight:700;color: var(--text);font-family:\'Space Grotesk\',sans-serif;line-height:1.2">{_lbl}</div>'
+        f'    <div style="margin-top:8px"><span class="conf-tag {_conf_css}">{CONF_ICON_SVG.get(_ck,"")} Confianza {_conf_label}</span></div>'
+        f'    <div style="margin-top:8px" class="vb-ctx-row">{_hbadge} <span style="color:var(--text-dim);font-size:.75rem;align-self:center">vs</span> {_abadge}</div>'
         f'  </div>'
         f'  <div class="vb-odds-hero">'
         f'    <div class="vb-odds-lbl">CUOTA</div>'
-        f'    <div class="vb-odds-num">{vb["bk_odds"]}</div>'
-        f'    <div class="vb-ev-sub">Probabilidad {vb["model_p"]*100:.0f}%</div>'
-        f'    {bk_tag}'
+        f'    <div class="vb-odds-num">{_odds}</div>'
+        f'    <div class="vb-ev-sub">Probabilidad {_prob}%</div>'
+        f'    {_bk_tag}'
         f'  </div>'
         f'</div>'
-        f'{form_html}'
-        f'{alert_html}'
-        f'</div>'
+        f'{_form_row}{_alert_html}</div>'
     )
-    return html
+    return _card_html
 
 # ═══════════════════════════════════════════════════════════
 # SIDEBAR SUMMARY (rendered after pre-compute)
@@ -2286,10 +2261,10 @@ def render_sidebar_summary(all_vb, lc, ev_min_pct):
         return f"""
         <div style="margin:8px 0">
           <div style="display:flex;justify-content:space-between;font-size:.72rem;margin-bottom:3px">
-            <span style="color:#64748b">{label}</span>
-            <span style="font-weight:700;color:#0f172a">{val_str}</span>
+            <span style="color:var(--text-muted)">{label}</span>
+            <span style="font-weight:700;color: var(--text)">{val_str}</span>
           </div>
-          <div style="background:#f1f5f9;border-radius:4px;height:5px">
+          <div style="background:var(--surface-3);border-radius:4px;height:5px">
             <div style="background:linear-gradient(90deg,#00A86B,#0A0D12);width:{pct}%;height:100%;border-radius:4px"></div>
           </div>
         </div>"""
@@ -2302,7 +2277,7 @@ def render_sidebar_summary(all_vb, lc, ev_min_pct):
     with st.sidebar:
         # ── Summary card ──
         st.markdown(f"""
-        <div style="background:linear-gradient(135deg,#0A0D12,#171B22);border-radius:14px;padding:18px;margin:4px 0 16px">
+        <div style="background:linear-gradient(135deg,#0A0D12,#171B22);border:1px solid var(--border);border-radius:10px;padding:18px;margin:4px 0 16px">
           <div style="color:#3A404A;font-size:.66rem;text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px;font-family:'IBM Plex Mono',monospace">Picks detectados</div>
           <div style="font-size:2.4rem;font-weight:700;color:white;line-height:1;font-family:'IBM Plex Mono',monospace">{n_total}</div>
           <div style="color:#3A404A;font-size:.70rem;margin-bottom:14px;font-family:'IBM Plex Mono',monospace">value bets · EV medio +{avg_ev}%</div>
@@ -2470,13 +2445,13 @@ def main():
         st.markdown(f"""
         <div style="display:flex;align-items:center;gap:10px;padding:8px 0 14px">
           {logo_img(40)}
-          <span style="font-weight:800;font-size:1.05rem;letter-spacing:2px;color:#0A0D12;font-family:'Space Grotesk',sans-serif">STATIUM</span>
+          <span style="font-weight:800;font-size:1.05rem;letter-spacing:2px;color: var(--text);font-family:'Space Grotesk',sans-serif">STATIUM</span>
         </div>
         """, unsafe_allow_html=True)
         st.divider()
         st.markdown(
-            f'<div style="background:linear-gradient(135deg,{GREEN_100},{GREEN_50});'
-            f'border:1px solid {GREEN_600};border-radius:6px;padding:9px 12px;margin-bottom:10px;'
+            '<div style="background:linear-gradient(135deg,rgba(0,168,107,0.18),rgba(0,168,107,0.04));'
+            f'border:1px solid {GREEN_600};border-radius:8px;padding:9px 12px;margin-bottom:10px;'
             'display:flex;align-items:center;gap:8px">'
             + _sidebar_banner_html() +
             '</div>',
@@ -2509,13 +2484,13 @@ def main():
         if _off_season and not lc.get("is_tournament"):
             _now = datetime.utcnow()
             _wc_active = _now.month == 6 or (_now.month == 7 and _now.day <= 19)
-            _wc_note = (f" Te recomendamos enfocarte en <b>{icon('globe',13,'#92400e')} Mundial 2026</b> para esta semana."
+            _wc_note = (f" Te recomendamos enfocarte en <b>{icon('globe',13,'#f3c27a')} Mundial 2026</b> para esta semana."
                         if _wc_active else f" La temporada <b>{_season_label()}</b> arranca en agosto.")
             st.markdown(
-                '<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;'
-                'padding:8px 12px;margin-top:-2px;margin-bottom:10px;font-size:.74rem;color:#92400e;'
+                '<div style="background:rgba(217,119,6,0.12);border:1px solid rgba(217,119,6,0.40);border-radius:8px;'
+                'padding:8px 12px;margin-top:-2px;margin-bottom:10px;font-size:.74rem;color:#f3c27a;'
                 'font-family:\'Space Grotesk\',sans-serif">'
-                f'{icon("moon",13,"#92400e")} Esta liga está en receso — los datos corresponden a la última campaña finalizada.{_wc_note}'
+                f'{icon("moon",13,"#f3c27a")} Esta liga está en receso — los datos corresponden a la última campaña finalizada.{_wc_note}'
                 '</div>',
                 unsafe_allow_html=True
             )
@@ -2877,9 +2852,9 @@ def main():
                 unsafe_allow_html=True
             )
             st.markdown(
-                '<div style="font-size:.72rem;font-weight:700;color:#64748b;'
+                '<div style="font-size:.72rem;font-weight:700;color:var(--text-muted);'
                 'letter-spacing:.5px;text-transform:uppercase;margin-bottom:6px;'
-                f'font-family:Space Grotesk,sans-serif">{icon("calendar",13,"#64748b")} Calendario</div>',
+                f'font-family:Space Grotesk,sans-serif">{icon("calendar",13,"#8b98a8")} Calendario</div>',
                 unsafe_allow_html=True
             )
 
@@ -2894,7 +2869,7 @@ def main():
                 st.rerun()
             nav2.markdown(
                 f'<div style="text-align:center;font-size:.75rem;font-weight:700;'
-                f'color:#0A0D12;font-family:Space Grotesk,sans-serif;padding-top:6px">'
+                f'color: var(--text);font-family:Space Grotesk,sans-serif;padding-top:6px">'
                 f'{cal_module.month_name[cm].upper()} {cy}</div>',
                 unsafe_allow_html=True
             )
@@ -2936,14 +2911,14 @@ def main():
                     else:
                         ring = f"box-shadow:0 0 0 1.5px rgba(26,111,168,0.30);" if is_today else ""
                         wc.markdown(
-                            f'<div style="text-align:center;color:#cbd5e1;font-size:.70rem;'
+                            f'<div style="text-align:center;color:var(--text-dim);font-size:.70rem;'
                             f'padding:7px 0;border-radius:6px;{ring}font-family:\'IBM Plex Mono\',monospace">{day}</div>',
                             unsafe_allow_html=True
                         )
 
             st.markdown(
                 '<div style="display:flex;gap:10px;margin:8px 0 2px;flex-wrap:wrap">'
-                '<div style="display:flex;align-items:center;gap:4px;font-size:.60rem;color:#64748b">'
+                '<div style="display:flex;align-items:center;gap:4px;font-size:.60rem;color:var(--text-muted)">'
                 '<div style="width:8px;height:8px;border-radius:2px;border:1px solid rgba(0,168,107,0.45);'
                 'background:rgba(0,168,107,0.12)"></div>Con partidos · toca para filtrar</div></div>',
                 unsafe_allow_html=True
@@ -3064,7 +3039,7 @@ def main():
         else:
             col_badge1, col_badge2, col_badge3 = st.columns(3)
             col_badge1.markdown(f"<div class='stat-card'><div class='stat-card-num' style='color:{BRAND_GREEN}'>{sum(1 for v in filtered if v['conf_key']=='high')}</div><div class='stat-card-label'>Alta confianza</div></div>", unsafe_allow_html=True)
-            col_badge2.markdown(f"<div class='stat-card'><div class='stat-card-num' style='color:{BRAND_STEEL}'>{sum(1 for v in filtered if v['conf_key']=='medium')}</div><div class='stat-card-label'>Media confianza</div></div>", unsafe_allow_html=True)
+            col_badge2.markdown(f"<div class='stat-card'><div class='stat-card-num' style='color:{STEEL_TEXT}'>{sum(1 for v in filtered if v['conf_key']=='medium')}</div><div class='stat-card-label'>Media confianza</div></div>", unsafe_allow_html=True)
             col_badge3.markdown(f"<div class='stat-card'><div class='stat-card-num' style='color:{BRAND_AMBER}'>{sum(1 for v in filtered if v['conf_key']=='low')}</div><div class='stat-card-label'>Baja confianza</div></div>", unsafe_allow_html=True)
 
             st.markdown("<div style='margin-top:1.2rem'></div>", unsafe_allow_html=True)
@@ -3085,7 +3060,7 @@ def main():
                 st.markdown(
                     f'<div style="display:flex;align-items:baseline;justify-content:space-between;'
                     f'flex-wrap:wrap;gap:8px;margin:{"6" if gi==0 else "22"}px 0 10px">'
-                    f'<div style="font-size:1.05rem;font-weight:700;color:{BRAND_DARK};'
+                    f'<div style="font-size:1.05rem;font-weight:700;color: var(--text);'
                     f'font-family:\'Space Grotesk\',sans-serif">⚽ {g_home} <span style="color:#94a3b8;font-weight:400">vs</span> {g_away}</div>'
                     f'<div style="font-size:.74rem;color:#94a3b8;font-family:\'IBM Plex Mono\',monospace">'
                     f'{icon("calendar",12,"#94a3b8")} {g_dt_str} &nbsp;·&nbsp; {len(vbs)} pick(s) detectado(s)</div>'
@@ -3096,56 +3071,12 @@ def main():
                 col_picks, col_why = st.columns([3, 2])
                 with col_picks:
                     for idx, vb in enumerate(vbs):
-                        _h = str(vb.get("home","?"))
-                        _a = str(vb.get("away","?"))
-                        _lbl = str(vb.get("label","?"))
-                        _odds = str(vb.get("bk_odds","?"))
-                        _prob = int(vb.get("model_p",0)*100)
-                        _conf_css = str(vb.get("conf_css","conf-medium"))
-                        _conf_icon = str(vb.get("conf_icon","🟡"))
-                        _conf_label = str(vb.get("conf_label","Media"))
-                        _ck = str(vb.get("conf_key","medium"))
-                        _delay = idx * 0.07
-                        _date = fmt_match_dt(vb.get("date",""))
-                        _md = vb.get("matchday","?")
-                        _bk_tag = f'<div class="vb-bk-tag">{vb["bookmaker"]}</div>' if vb.get("bookmaker") else ""
-                        _hbadge = ctx_badge_html(vb.get("home_ctx",{"label":"","emoji":"","css":"ctx-mid"}))
-                        _abadge = ctx_badge_html(vb.get("away_ctx",{"label":"","emoji":"","css":"ctx-mid"}))
-                        _form_h = vb.get("home_form",[])
-                        _form_a = vb.get("away_form",[])
-                        _fh = render_form_mini(_form_h) if _form_h else ""
-                        _fa = render_form_mini(_form_a) if _form_a else ""
-                        _form_row = (
-                            f'<div style="display:flex;gap:18px;margin-top:8px;align-items:center;flex-wrap:wrap">'
-                            f'<div style="display:flex;align-items:center;gap:5px"><span style="font-size:.68rem;color:#94a3b8">Local</span>{_fh}</div>'
-                            f'<div style="display:flex;align-items:center;gap:5px"><span style="font-size:.68rem;color:#94a3b8">Visit.</span>{_fa}</div></div>'
-                        ) if (_form_h or _form_a) else ""
-                        _alert_html = "".join(f'<div class="ctx-alert">{_alert_html_icon(a)}</div>' for a in vb.get("ctx_alerts",[]))
-                        _card_html = (
-                            f'<div class="vb-card vb-card-{_ck}" style="animation-delay:{_delay:.2f}s">'
-                            f'<p class="vb-match" style="margin:0 0 2px">{_h} <span style="color:#94a3b8;font-weight:400">vs</span> {_a}</p>'
-                            f'<p class="vb-meta" style="margin:0 0 10px">{icon("calendar",12)} {_date} &nbsp;·&nbsp; Jornada {_md}</p>'
-                            f'<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px">'
-                            f'  <div>'
-                            f'    <div style="font-size:1.15rem;font-weight:700;color:#0f172a;font-family:\'Space Grotesk\',sans-serif;line-height:1.2">{_lbl}</div>'
-                            f'    <div style="margin-top:8px"><span class="conf-tag {_conf_css}">{CONF_ICON_SVG.get(_ck,"")} Confianza {_conf_label}</span></div>'
-                            f'    <div style="margin-top:8px" class="vb-ctx-row">{_hbadge} <span style="color:#cbd5e1;font-size:.75rem;align-self:center">vs</span> {_abadge}</div>'
-                            f'  </div>'
-                            f'  <div class="vb-odds-hero">'
-                            f'    <div class="vb-odds-lbl">CUOTA</div>'
-                            f'    <div class="vb-odds-num">{_odds}</div>'
-                            f'    <div class="vb-ev-sub">Probabilidad {_prob}%</div>'
-                            f'    {_bk_tag}'
-                            f'  </div>'
-                            f'</div>'
-                            f'{_form_row}{_alert_html}</div>'
-                        )
-                        st.markdown(_card_html, unsafe_allow_html=True)
+                        st.markdown(vb_card_html(vb, idx), unsafe_allow_html=True)
                 with col_why:
                     st.markdown(
                         '<div style="font-size:.66rem;font-weight:700;color:#94a3b8;letter-spacing:.8px;'
                         'text-transform:uppercase;margin:4px 0 8px;'
-                        f'font-family:\'IBM Plex Mono\',monospace">{icon("chart-bar",13,"#94a3b8")} ¿Por qué estos picks?</div>',
+                        f'font-family:\'IBM Plex Mono\',monospace">{icon("chart-bar",13,"#8b98a8")} ¿Por qué estos picks?</div>',
                         unsafe_allow_html=True
                     )
                     for idx, vb in enumerate(vbs):
@@ -3273,8 +3204,8 @@ def main():
                             marker_color=[BRAND_GREEN if h else "#ef4444" for _, h in _ordered]))
                         _fig.add_hline(y=line, line_dash="dot", line_color=BRAND_STEEL)
                         _fig.update_layout(height=220, margin=dict(l=0, r=0, t=6, b=0),
-                                           paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(248,250,252,1)",
-                                           xaxis=dict(showgrid=False), yaxis=dict(gridcolor="#f1f5f9"))
+                                           paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", font=dict(color="#c3ccd8"),
+                                           xaxis=dict(showgrid=False), yaxis=dict(gridcolor="#1d2531"))
                         st.plotly_chart(_fig, use_container_width=True)
 
                 with st.expander("📤 Compartir análisis (texto para copiar)", expanded=False):
@@ -3408,8 +3339,8 @@ def main():
                     fig.add_hline(y=r["gc_avg"],line_dash="dot",line_color="#ef4444",opacity=0.6)
                     fig.update_layout(height=260,margin=dict(l=0,r=0,t=10,b=0),
                         legend=dict(orientation="h"),
-                        paper_bgcolor="rgba(0,0,0,0)",plot_bgcolor="rgba(248,250,252,1)",
-                        xaxis=dict(showgrid=False),yaxis=dict(gridcolor="#f1f5f9"))
+                        paper_bgcolor="rgba(0,0,0,0)",plot_bgcolor="rgba(0,0,0,0)",font=dict(color="#c3ccd8"),
+                        xaxis=dict(showgrid=False),yaxis=dict(gridcolor="#1d2531"))
                     st.plotly_chart(fig,use_container_width=True)
 
                 # ── Estadísticas avanzadas por partido ──────────────
@@ -3592,7 +3523,7 @@ def main():
                     pc1, pc_co, pc2, pc3, pc4 = st.columns([3, 1.2, 0.9, 0.9, 0.6])
                     pc1.markdown(
                         f"**{p['home']} vs {p['away']}**  \n"
-                        f"<span style='font-size:.75rem;color:#64748b;font-family:IBM Plex Mono'>"
+                        f"<span style='font-size:.75rem;color:var(--text-muted);font-family:IBM Plex Mono'>"
                         f"{p['market']} @ {p['odds']} · EV +{p['ev']}% · Stake {p['stake']}</span>",
                         unsafe_allow_html=True
                     )
