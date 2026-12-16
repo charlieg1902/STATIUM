@@ -802,6 +802,11 @@ st.markdown(f"""
 
   .pod-market .pod-meta {{ font-size: .86rem; font-weight: 400; letter-spacing: 0; text-transform: none; line-height: 1.4; margin-top: 16px; color: #9a9a9a; }}
   .pod-meta svg {{ margin-right: 4px; }}
+  .pod-row {{ flex-wrap: nowrap; align-items: flex-end; margin-top: 22px; }}
+  .pod-market {{ flex: 1; min-width: 0; font-size: 3.2rem; }}
+  .pod-odds {{ flex-shrink: 0; }}
+  .pod-odds-num {{ font-size: 5rem; }}
+  @media (max-width: 760px) {{ .pod-row {{ flex-wrap: wrap; }} .pod-odds {{ text-align: left; }} .pod-market {{ font-size: 2.4rem; }} .pod-odds-num {{ font-size: 3.6rem; }} }}
   /* radar + generic panels: no shadow, hairline */
   .radar, .stat-card {{ box-shadow: none; border: 1px solid var(--border); border-top: 1px solid var(--border); border-radius: var(--r-md); }}
   .rd-tag {{ font-family: var(--font-ui); letter-spacing: .12em; font-weight: 500; }}
