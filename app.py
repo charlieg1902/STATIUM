@@ -8,6 +8,7 @@ from datetime import datetime, timedelta, timezone
 import warnings, json, os, uuid, calendar as cal_module
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from supabase import create_client
+from html import escape as _esc
 warnings.filterwarnings("ignore")
 
 # ═══════════════════════════════════════════════════════════
@@ -373,6 +374,50 @@ st.markdown(f"""
     margin-top: 4px; font-weight: 600;
   }}
 
+  /* ── Pick del día (hero) ── */
+  .pod {{
+    background: linear-gradient(135deg, {BRAND_DARK} 0%, {BRAND_GRAPHITE} 100%);
+    border: 1px solid rgba(0,168,107,0.35); border-radius: 6px;
+    padding: 16px 20px; margin: 4px 0 14px;
+    animation: slideInUp 0.32s cubic-bezier(.2,.8,.2,1) both;
+  }}
+  .pod-tag   {{ font-family:'IBM Plex Mono',monospace; font-size:.66rem; letter-spacing:1.4px; color:{BRAND_GREEN}; font-weight:600; }}
+  .pod-match {{ font-family:'Space Grotesk',sans-serif; font-size:1.25rem; font-weight:700; color:#f1f5f9; margin-top:6px; }}
+  .pod-vs    {{ color:#64748b; font-weight:400; font-size:.9rem; }}
+  .pod-sub   {{ font-family:'IBM Plex Mono',monospace; font-size:.74rem; color:#94a3b8; margin-top:3px; }}
+  .pod-row   {{ display:flex; justify-content:space-between; align-items:center; gap:16px; margin-top:14px; flex-wrap:wrap; }}
+  .pod-market{{ font-family:'Space Grotesk',sans-serif; font-size:1.5rem; font-weight:700; color:#ffffff; }}
+  .pod-meta  {{ font-family:'IBM Plex Mono',monospace; font-size:.70rem; color:#94a3b8; font-weight:500; margin-top:4px; }}
+  .pod-odds  {{ text-align:center; border:1px solid rgba(0,168,107,0.45); border-radius:6px; padding:8px 18px; }}
+  .pod-odds-lbl {{ font-family:'IBM Plex Mono',monospace; font-size:.58rem; letter-spacing:1.2px; color:#64748b; }}
+  .pod-odds-num {{ font-family:'IBM Plex Mono',monospace; font-size:2.2rem; font-weight:700; color:{BRAND_GREEN}; line-height:1.1; }}
+
+  /* ── Tendencias: % de acierto histórico + grilla de partidos ── */
+  .hit-head  {{ display:flex; align-items:flex-end; justify-content:space-between; gap:12px; flex-wrap:wrap; margin:6px 0 10px; }}
+  .hit-team  {{ font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:1.1rem; color:{BRAND_DARK}; }}
+  .hit-sub   {{ font-family:'IBM Plex Mono',monospace; font-size:.72rem; color:#64748b; margin-top:2px; }}
+  .hit-pct   {{ font-family:'IBM Plex Mono',monospace; font-weight:700; font-size:2.6rem; line-height:1; text-align:right; }}
+  .hit-pct.hi  {{ color:{GREEN_600}; }}
+  .hit-pct.mid {{ color:{BRAND_AMBER}; }}
+  .hit-pct.lo  {{ color:#dc2626; }}
+  .hit-of    {{ font-family:'IBM Plex Mono',monospace; font-size:.72rem; color:#475569; text-align:right; margin-top:2px; }}
+  .hit-chips {{ display:flex; gap:6px; flex-wrap:wrap; margin:6px 0 2px; }}
+  .hit-chip  {{ display:inline-flex; align-items:center; gap:5px; font-family:'IBM Plex Mono',monospace; font-size:.70rem; color:#475569; background:#f8fafc; border:1px solid #e2e8f0; border-radius:4px; padding:2px 8px; }}
+  .hit-grid  {{ display:grid; grid-template-columns:repeat(auto-fill,minmax(92px,1fr)); gap:8px; margin:10px 0 18px; }}
+  .hit-card  {{ border-radius:6px; padding:7px 7px 6px; text-align:center; border:1px solid; animation: fadeIn 0.3s ease-out both; }}
+  .hit-ok    {{ background:{GREEN_50}; border-color:rgba(0,168,107,0.45); }}
+  .hit-no    {{ background:#fef2f2; border-color:#fecaca; }}
+  .hit-opp   {{ font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:.72rem; color:#334155; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }}
+  .hit-top   {{ font-family:'IBM Plex Mono',monospace; font-size:.62rem; color:#64748b; margin-top:1px; }}
+  .hit-val   {{ font-family:'IBM Plex Mono',monospace; font-weight:700; font-size:1.35rem; color:{BRAND_DARK}; margin:3px 0 5px; }}
+  .hit-bar   {{ height:20px; border-radius:4px; display:flex; align-items:center; justify-content:center; }}
+  .hit-ok .hit-bar {{ background:{GREEN_600}; }}
+  .hit-no .hit-bar {{ background:#ef4444; }}
+  .tz-conf   {{ display:flex; align-items:center; gap:8px; border:1px solid; border-radius:6px; padding:9px 12px; margin:10px 0 4px; font-family:'Space Grotesk',sans-serif; font-size:.84rem; font-weight:600; }}
+  .tz-conf.ok   {{ background:{GREEN_50}; border-color:{GREEN_600}; color:{GREEN_900}; }}
+  .tz-conf.warn {{ background:#fffbeb; border-color:#fde68a; color:#92400e; }}
+  .tz-conf.mid  {{ background:#f8fafc; border-color:#e2e8f0; color:#475569; }}
+
   /* ── Compact prob bar (inside card) ── */
   .card-prob-bar {{
     display:flex; height:20px; border-radius:4px; overflow:hidden; gap:1px;
@@ -693,11 +738,13 @@ def fetch_historical_seasons(fd_code, n_seasons=2):
             for col, key in [("home_corners","HC"),("away_corners","AC"),
                               ("home_shots","HS"),("away_shots","AS"),
                               ("home_shots_ot","HST"),("away_shots_ot","AST"),
-                              ("home_fouls","HF"),("away_fouls","AF")]:
+                              ("home_fouls","HF"),("away_fouls","AF"),
+                              ("home_yellow","HY"),("away_yellow","AY")]:
                 df[col] = pd.to_numeric(df[key], errors="coerce") if key in df.columns else np.nan
             keep = ["date","home_name_raw","away_name_raw","home_goals","away_goals",
                     "home_corners","away_corners","home_shots","away_shots",
-                    "home_shots_ot","away_shots_ot","home_fouls","away_fouls"]
+                    "home_shots_ot","away_shots_ot","home_fouls","away_fouls",
+                    "home_yellow","away_yellow"]
             all_parts.append(df[keep])
         except Exception:
             continue
@@ -718,7 +765,7 @@ def enrich_with_history(season_df, hist_df):
     # Usamos los nombres crudos del CSV como pseudo-IDs para que build_ratings funcione.
     if season_df.empty:
         stat_rows = []
-        extra_cols = ["home_corners","away_corners","home_shots","away_shots","home_shots_ot","away_shots_ot","home_fouls","away_fouls"]
+        extra_cols = ["home_corners","away_corners","home_shots","away_shots","home_shots_ot","away_shots_ot","home_fouls","away_fouls","home_yellow","away_yellow"]
         for _, row in hist_df.iterrows():
             h_raw = row["home_name_raw"].strip()
             a_raw = row["away_name_raw"].strip()
@@ -755,7 +802,7 @@ def enrich_with_history(season_df, hist_df):
 
     rows = []
     stat_rows = []
-    extra_cols = ["home_corners","away_corners","home_shots","away_shots","home_shots_ot","away_shots_ot"]
+    extra_cols = ["home_corners","away_corners","home_shots","away_shots","home_shots_ot","away_shots_ot","home_fouls","away_fouls","home_yellow","away_yellow"]
     for _, row in hist_df.iterrows():
         h_id, h_name = lookup(row["home_name_raw"])
         a_id, a_name = lookup(row["away_name_raw"])
@@ -2292,6 +2339,107 @@ def render_sidebar_summary(all_vb, lc, ev_min_pct):
             """, unsafe_allow_html=True)
 
 # ═══════════════════════════════════════════════════════════
+# TENDENCIAS — % de acierto histórico (inspirado en el enfoque "se cumplió en X de N")
+# ═══════════════════════════════════════════════════════════
+def _poisson_ou(lam, line, over=True):
+    """P(X > línea) o P(X < línea) con X ~ Poisson(lam). Sirve para líneas .5 y enteras."""
+    import math
+    if lam is None or lam <= 0:
+        return None
+    if over:
+        return float(1 - poisson.cdf(math.floor(line), lam))
+    return float(poisson.cdf(math.ceil(line) - 1, lam))
+
+def team_stat_history(df, tid, col_h, col_a, scope, venue, n):
+    """Últimos n partidos de un equipo con el valor de una estadística.
+    scope: 'total' (ambos equipos) | 'favor' | 'contra'. venue: 'Todos' | 'Local' | 'Visitante'."""
+    needed = {"home_id", "away_id", "date", col_h, col_a}
+    if df is None or df.empty or not needed.issubset(df.columns):
+        return []
+    d = df[(df["home_id"] == tid) | (df["away_id"] == tid)].sort_values("date", ascending=False)
+    rows = []
+    for _, r in d.iterrows():
+        is_home = r["home_id"] == tid
+        if venue == "Local" and not is_home:
+            continue
+        if venue == "Visitante" and is_home:
+            continue
+        vf = r[col_h] if is_home else r[col_a]
+        vc = r[col_a] if is_home else r[col_h]
+        if pd.isna(vf) or pd.isna(vc):
+            continue
+        val = vf + vc if scope == "total" else (vf if scope == "favor" else vc)
+        opp = r.get("away_name") if is_home else r.get("home_name")
+        rows.append({"val": float(val), "vf": float(vf), "vc": float(vc), "home": bool(is_home),
+                     "opp": str(opp) if opp is not None and not pd.isna(opp) else "Rival"})
+        if len(rows) >= n:
+            break
+    return rows
+
+def tz_hits(rows, line, over=True):
+    hits = [(r["val"] > line) if over else (r["val"] < line) for r in rows]
+    n = len(rows)
+    k = sum(hits)
+    return hits, k, n, (round(k / n * 100) if n else 0)
+
+def hit_rate_html(team, subtitle, rows, line, over, model_p, odds_val):
+    """Bloque por equipo: % de acierto, chips (promedio / modelo / cuota) y grilla de partidos."""
+    head = (f'<div class="hit-head"><div><div class="hit-team">{_esc(str(team))}</div>'
+            f'<div class="hit-sub">{_esc(subtitle)}</div></div>')
+    if not rows:
+        return head + '</div><div class="hit-sub">Sin partidos con esta estadística en el historial.</div>'
+    hits, k, n, pct = tz_hits(rows, line, over)
+    avg = sum(r["val"] for r in rows) / n
+    tone = "hi" if pct >= 70 else ("mid" if pct >= 40 else "lo")
+    chips = f'<span class="hit-chip">Promedio {avg:.1f}</span>'
+    if model_p is not None:
+        chips += f'<span class="hit-chip">{icon("target", 11, BRAND_GREEN)} Modelo STATIUM {model_p*100:.0f}%</span>'
+    chips += (f'<span class="hit-chip">Cuota ref. {odds_val:.2f}</span>' if odds_val
+              else '<span class="hit-chip">Sin cuota para esta línea</span>')
+    cards = ""
+    for i, (r, h) in enumerate(zip(rows, hits)):
+        mark = icon("check-circle", 14, "#ffffff") if h else icon("x-circle", 14, "#ffffff")
+        cards += (f'<div class="hit-card {"hit-ok" if h else "hit-no"}" style="animation-delay:{i*0.03:.2f}s">'
+                  f'<div class="hit-opp" title="{_esc(r["opp"])}">{_esc(r["opp"])}</div>'
+                  f'<div class="hit-top">{"L" if r["home"] else "V"} {r["vf"]:g} - {r["vc"]:g}</div>'
+                  f'<div class="hit-val">{r["val"]:g}</div>'
+                  f'<div class="hit-bar">{mark}</div></div>')
+    return (head + f'<div><div class="hit-pct {tone}">{pct}%</div>'
+            f'<div class="hit-of">Se cumplió en {k} de {n} partidos</div></div></div>'
+            f'<div class="hit-chips">{chips}</div><div class="hit-grid">{cards}</div>')
+
+def tz_confluence_html(pct_h, pct_a, model_p):
+    """Cruza el % histórico de ambos equipos con la probabilidad del modelo."""
+    if model_p is None:
+        return ""
+    hist, m = (pct_h + pct_a) / 2, model_p * 100
+    if hist >= 65 and m >= 60:
+        tone, ic, txt = "ok", icon("check-circle", 16, GREEN_700), f"Historial ({hist:.0f}%) y modelo ({m:.0f}%) coinciden: tendencia sólida."
+    elif (hist >= 65 and m < 45) or (hist <= 35 and m >= 60):
+        tone, ic, txt = "warn", icon("alert-triangle", 16, BRAND_AMBER), f"Señales encontradas: historial {hist:.0f}% vs modelo {m:.0f}%. Mira con cautela."
+    elif hist <= 35 and m <= 40:
+        tone, ic, txt = "mid", icon("info", 16, BRAND_STEEL), f"Historial ({hist:.0f}%) y modelo ({m:.0f}%) descartan esta línea."
+    else:
+        tone, ic, txt = "mid", icon("info", 16, BRAND_STEEL), f"Historial {hist:.0f}% · modelo {m:.0f}%: sin señal clara."
+    return f'<div class="tz-conf {tone}">{ic}<span>{txt}</span></div>'
+
+def pick_of_day_html(vb, is_today):
+    """Tarjeta hero con el mejor pick (mayor EV con confianza alta del día)."""
+    tag = "PICK DEL DÍA" if is_today else "PRÓXIMO PICK ESTRELLA"
+    dot = {"high": BRAND_GREEN, "medium": "#a0aec0", "low": BRAND_AMBER}.get(vb["conf_key"], "#a0aec0")
+    return (
+        '<div class="pod">'
+        f'<div class="pod-tag">{icon("flame", 13, BRAND_GREEN)} {tag}</div>'
+        f'<div class="pod-match">{_esc(str(vb["home"]))} <span class="pod-vs">vs</span> {_esc(str(vb["away"]))}</div>'
+        f'<div class="pod-sub">{icon("calendar", 12, "#94a3b8")} {fmt_match_dt(vb["date"])}</div>'
+        '<div class="pod-row">'
+        f'<div class="pod-market">{_esc(str(vb["label"]))}'
+        f'<div class="pod-meta">{icon("circle-dot", 13, dot)} Confianza {vb["conf_label"]} · Prob. modelo {vb["model_p"]*100:.0f}% · EV +{vb["ev"]*100:.1f}%</div></div>'
+        f'<div class="pod-odds"><div class="pod-odds-lbl">CUOTA</div><div class="pod-odds-num">{vb["bk_odds"]}</div></div>'
+        '</div></div>'
+    )
+
+# ═══════════════════════════════════════════════════════════
 # MAIN
 # ═══════════════════════════════════════════════════════════
 def main():
@@ -2420,7 +2568,8 @@ def main():
             return best_id if best_s >= 0.65 else None
         _extra = []
         _extra_cols = ["home_corners","away_corners","home_shots","away_shots",
-                       "home_shots_ot","away_shots_ot"]
+                       "home_shots_ot","away_shots_ot","home_fouls","away_fouls",
+                       "home_yellow","away_yellow"]
         for _, row in hist_df.iterrows():
             h_id = _standings_remap(row["home_name_raw"])
             a_id = _standings_remap(row["away_name_raw"])
@@ -2822,11 +2971,17 @@ def main():
         all_vb_view   = [v for v in all_vb if v["date"][:10] == sel_date]
 
     # ── Tabs ─────────────────────────────────────────────────
-    t1, t2, t3, t4, t5 = st.tabs(["🎯 Value Bets","🗓️ Partidos","🔍 Equipo","📋 Clasificación","📈 Tracker"])
+    t1, t_tz, t2, t3, t4, t5 = st.tabs(["🎯 Value Bets","📊 Tendencias","🗓️ Partidos","🔍 Equipo","📋 Clasificación","📈 Tracker"])
 
     # ─── TAB 1: VALUE BETS ────────────────────────────────────
     with t1:
         st.markdown(f"### 🎯 Value Bets · {league_name}")
+        _pod_pool = [v for v in all_vb_view if v.get("date")]
+        if _pod_pool:
+            _pod_day   = min(str(v["date"])[:10] for v in _pod_pool)
+            _pod_cands = [v for v in _pod_pool if str(v["date"])[:10] == _pod_day]
+            _pod = max([v for v in _pod_cands if v["conf_key"] == "high"] or _pod_cands, key=lambda v: v["ev"])
+            st.markdown(pick_of_day_html(_pod, _pod_day == datetime.utcnow().strftime("%Y-%m-%d")), unsafe_allow_html=True)
         ALL_CONF    = ["Alta","Media","Baja"]
         ALL_MARKETS = ["1X2","Over/Under Goles","BTTS","Córners","Tiros","Tiros al Arco"]
 
@@ -3011,6 +3166,128 @@ def main():
             st.dataframe(df_vb[show].rename(columns={"home":"Local","away":"Visitante","label":"Mercado","bk_odds":"Cuota","conf_label":"Conf."}), use_container_width=True, hide_index=True)
             csv=df_vb[show].to_csv(index=False)
             st.download_button("📥 Exportar CSV", csv, f"statitum_{datetime.now().strftime('%Y%m%d')}.csv","text/csv",use_container_width=True)
+
+    # ─── TAB: TENDENCIAS (explorador de % de acierto histórico) ──
+    with t_tz:
+        st.markdown("### 📊 Tendencias · % de acierto histórico")
+        st.caption("Elige un partido, una estadística y una línea: ves en cuántos de sus últimos partidos se cumplió "
+                   "y lo comparas con el modelo de STATIUM.")
+        _tz_matches = upcoming_view or upcoming
+        if is_tournament or hist_mapped.empty:
+            st.info("Las tendencias están disponibles para ligas de clubes con historial de estadísticas.")
+        elif not _tz_matches:
+            st.info("No hay próximos partidos cargados para esta liga.")
+        else:
+            STAT_CFG = {
+                "Goles":              ("home_goals",   "away_goals",   None,          None,    None),
+                "Córners":            ("home_corners", "away_corners", corner_ratings, avg_ch, avg_ca),
+                "Tiros":              ("home_shots",   "away_shots",   shot_ratings,  avg_sh,  avg_sa),
+                "Tiros al arco":      ("home_shots_ot","away_shots_ot",sot_ratings,   avg_soth, avg_sota),
+                "Faltas":             ("home_fouls",   "away_fouls",   foul_ratings,  avg_fh,  avg_fa),
+                "Tarjetas amarillas": ("home_yellow",  "away_yellow",  None,          None,    None),
+            }
+            DEF_LINE = {"Goles": (2.5, 1.5), "Córners": (9.5, 4.5), "Tiros": (24.5, 12.5),
+                        "Tiros al arco": (8.5, 4.5), "Faltas": (24.5, 12.5), "Tarjetas amarillas": (4.5, 2.5)}
+            _avail = [k for k, v in STAT_CFG.items()
+                      if v[0] in hist_mapped.columns and v[1] in hist_mapped.columns and hist_mapped[v[0]].notna().any()]
+            if not _avail:
+                st.info("Aún no hay estadísticas históricas cargadas para esta liga.")
+            else:
+                _labels = {f"{m['home_name']} vs {m['away_name']} · {fmt_match_dt(m['date'])}": m for m in _tz_matches}
+                mm = _labels[st.selectbox("Partido", list(_labels.keys()), key="tz_match")]
+                c_stat, c_scope = st.columns([1, 2])
+                stat = c_stat.selectbox("¿Qué estadística?", _avail, key="tz_stat")
+                scope = c_scope.radio("Ámbito", ["Total del partido", "A favor", "En contra"],
+                                      horizontal=True, key="tz_scope")
+                scope_key = {"Total del partido": "total", "A favor": "favor", "En contra": "contra"}[scope]
+                c_side, c_line = st.columns([2, 1])
+                side = c_side.radio("Condición", ["Más de", "Menos de"], horizontal=True, key="tz_side")
+                _dl = DEF_LINE[stat][0 if scope_key == "total" else 1]
+                line = c_line.number_input("Línea", min_value=0.0, max_value=100.0, value=_dl, step=0.5,
+                                           format="%.1f", key=f"tz_line_{stat}_{scope_key}")
+                with st.expander("⚙️ Más filtros (cantidad de partidos y localía)", expanded=False):
+                    n_last = st.selectbox("Últimos partidos", [5, 10, 15, 20], index=1, key="tz_n")
+                    venue = st.radio("Localía", ["Todos", "Según el partido", "Local", "Visitante"],
+                                     horizontal=True, key="tz_venue",
+                                     help="'Según el partido' usa solo los partidos del local en casa y del visitante fuera.")
+                over = side == "Más de"
+                _ven_h, _ven_a = {"Todos": ("Todos", "Todos"), "Según el partido": ("Local", "Visitante"),
+                                  "Local": ("Local", "Local"), "Visitante": ("Visitante", "Visitante")}[venue]
+                ch, ca, _rat, _avx, _avy = STAT_CFG[stat]
+                hid, aid = mm["home_id"], mm["away_id"]
+                rows_h = team_stat_history(hist_mapped, hid, ch, ca, scope_key, _ven_h, n_last)
+                rows_a = team_stat_history(hist_mapped, aid, ch, ca, scope_key, _ven_a, n_last)
+
+                # Modelo: lambdas por equipo según la estadística
+                lam_h = lam_a = None
+                _pp = match_map[mm["id"]]["p"]
+                if stat == "Goles":
+                    if _pp:
+                        lam_h, lam_a = _pp["lam_h"], _pp["lam_a"]
+                elif _rat:
+                    _sp = stat_ou_probs(hid, aid, _rat, _avx, _avy, [line])
+                    if _sp:
+                        lam_h, lam_a = _sp["lam_h"], _sp["lam_a"]
+
+                def _model_p(is_home):
+                    if scope_key == "total":
+                        if stat == "Goles" and _pp and line in (1.5, 2.5, 3.5):
+                            return _pp[f"{'over' if over else 'under'}{int(line * 10)}"]
+                        return _poisson_ou(lam_h + lam_a, line, over) if lam_h is not None else None
+                    if lam_h is None:
+                        return None
+                    lam = (lam_h if is_home else lam_a) if scope_key == "favor" else (lam_a if is_home else lam_h)
+                    return _poisson_ou(lam, line, over)
+
+                _odds = None
+                _bkd = match_map[mm["id"]]["bk"] or {}
+                if scope_key == "total":
+                    if stat == "Goles" and line in (1.5, 2.5, 3.5):
+                        _odds = _bkd.get(("o" if over else "u") + str(int(line * 10)))
+                    elif stat == "Córners" and line in (8.5, 9.5, 10.5, 11.5):
+                        _odds = _bkd.get(("c" if over else "uc") + str(int(line * 10)))
+                if not _odds or _odds <= 1.0:
+                    _odds = None
+
+                _scope_txt = {"total": "Total del partido (ambos equipos)",
+                              "favor": "A favor", "contra": "En contra"}[scope_key]
+                _sub = f"{stat} · {_scope_txt} · {side} {line:g}"
+                _, kh, nh, ph = tz_hits(rows_h, line, over)
+                _, ka, na, pa = tz_hits(rows_a, line, over)
+                _mp_total = _model_p(True) if scope_key == "total" else None
+                if scope_key == "total" and nh and na:
+                    st.markdown(tz_confluence_html(ph, pa, _mp_total), unsafe_allow_html=True)
+
+                show_bars = st.toggle("Gráfico de barras", value=False, key="tz_bars")
+                for _team, _rows, _is_home in ((mm["home_name"], rows_h, True), (mm["away_name"], rows_a, False)):
+                    st.markdown(hit_rate_html(_team, _sub, _rows, line, over, _model_p(_is_home), _odds),
+                                unsafe_allow_html=True)
+                    if show_bars and _rows:
+                        import plotly.graph_objects as go
+                        _hh, _, _, _ = tz_hits(_rows, line, over)
+                        _ordered = list(zip(_rows, _hh))[::-1]
+                        _fig = go.Figure(go.Bar(
+                            x=[f"{'L' if r['home'] else 'V'} {r['opp'][:10]}" for r, _ in _ordered],
+                            y=[r["val"] for r, _ in _ordered],
+                            marker_color=[BRAND_GREEN if h else "#ef4444" for _, h in _ordered]))
+                        _fig.add_hline(y=line, line_dash="dot", line_color=BRAND_STEEL)
+                        _fig.update_layout(height=220, margin=dict(l=0, r=0, t=6, b=0),
+                                           paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(248,250,252,1)",
+                                           xaxis=dict(showgrid=False), yaxis=dict(gridcolor="#f1f5f9"))
+                        st.plotly_chart(_fig, use_container_width=True)
+
+                with st.expander("📤 Compartir análisis (texto para copiar)", expanded=False):
+                    _lines = [f"STATIUM · {mm['home_name']} vs {mm['away_name']} ({fmt_match_dt(mm['date'])})",
+                              f"{stat} · {side} {line:g} · {_scope_txt} · últimos {n_last}",
+                              f"{mm['home_name']}: {kh}/{nh} ({ph}%)",
+                              f"{mm['away_name']}: {ka}/{na} ({pa}%)"]
+                    if _mp_total is not None:
+                        _lines.append(f"Modelo STATIUM: {_mp_total*100:.0f}%")
+                    if _odds:
+                        _lines.append(f"Cuota ref.: {_odds:.2f}")
+                    _lines.append("Dato estadístico histórico, no garantiza resultados.")
+                    st.code("\n".join(_lines), language=None)
+                st.caption("Dato estadístico histórico, no garantiza resultados. La cuota es de referencia y puede variar.")
 
     # ─── TAB 2: PARTIDOS ──────────────────────────────────────
     with t2:
@@ -3441,7 +3718,9 @@ def main():
     <div class="footer">
       <b>STATIUM</b> · Sports Intelligence. Predict The Edge.<br>
       Poisson Calibrado · Shrinkage Bayesiano · Contexto Competitivo<br>
-      Datos: football-data.org · Cuotas: the-odds-api.com · Las probabilidades son estimaciones estadísticas.
+      Datos: football-data.org · Cuotas: the-odds-api.com · Las probabilidades son estimaciones estadísticas.<br>
+      <b>+18</b> · STATIUM es un sitio de análisis estadístico: no acepta apuestas ni está vinculado a casas de apuestas.
+      Dato estadístico histórico, no garantiza resultados. Juega con responsabilidad.
     </div>""", unsafe_allow_html=True)
 
 if __name__ == "__main__":
