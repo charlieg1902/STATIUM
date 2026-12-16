@@ -800,6 +800,8 @@ st.markdown(f"""
   .pod-odds-lbl {{ font-family: var(--font-ui); font-size: .72rem; letter-spacing: .1em; color: #8a8a8a; }}
   .pod-odds-num {{ font-size: 5.6rem; font-weight: 700; letter-spacing: -0.06em; color: #2bd48f; line-height: .9; }}
 
+  .pod-market .pod-meta {{ font-size: .86rem; font-weight: 400; letter-spacing: 0; text-transform: none; line-height: 1.4; margin-top: 16px; color: #9a9a9a; }}
+  .pod-meta svg {{ margin-right: 4px; }}
   /* radar + generic panels: no shadow, hairline */
   .radar, .stat-card {{ box-shadow: none; border: 1px solid var(--border); border-top: 1px solid var(--border); border-radius: var(--r-md); }}
   .rd-tag {{ font-family: var(--font-ui); letter-spacing: .12em; font-weight: 500; }}
@@ -3365,7 +3367,7 @@ def main():
 
     # ─── TAB 1: VALUE BETS ────────────────────────────────────
     with t1:
-        st.markdown(f"### 🎯 Value Bets · {league_name}")
+        st.markdown(f"### Value Bets · {league_name}")
         _top = st.container()
         ALL_CONF    = ["Señal moderada","Marginal","Discrepancia alta"]
         ALL_MARKETS = ["1X2","Over/Under Goles","BTTS","Córners","Tiros","Tiros al Arco"]
@@ -3509,7 +3511,7 @@ def main():
 
     # ─── TAB: TENDENCIAS (explorador de % de acierto histórico) ──
     with t_tz:
-        st.markdown("### 📊 Tendencias · % de acierto histórico")
+        st.markdown("### Tendencias · % de acierto histórico")
         st.caption("Elige un partido, una estadística y una línea: ves en cuántos de sus últimos partidos se cumplió "
                    "y lo comparas con el modelo de STATIUM.")
         _tz_matches = upcoming_view or upcoming
@@ -3632,7 +3634,7 @@ def main():
     # ─── TAB 2: PARTIDOS ──────────────────────────────────────
     with t2:
         date_lbl = f"· {sel_date}" if sel_date != "all" else ""
-        st.markdown(f"### 🗓️ Partidos · {league_name} {date_lbl}")
+        st.markdown(f"### Partidos · {league_name} {date_lbl}")
         if not upcoming_view:
             st.info("No hay partidos en este período. Selecciona otra fecha o pulsa 'Todos'.")
         for m in upcoming_view:
@@ -3685,7 +3687,7 @@ def main():
 
     # ─── TAB 3: EQUIPO ────────────────────────────────────────
     with t3:
-        st.markdown("### 🔍 Análisis de equipo")
+        st.markdown("### Análisis de equipo")
         # Fuente de equipos: temporada actual si disponible, sino histórico
         _has_ids = lambda d: not d.empty and "home_id" in d.columns
         _team_src = season_df if _has_ids(season_df) else hist_mapped if _has_ids(hist_mapped) else pd.DataFrame()
@@ -3791,7 +3793,7 @@ def main():
 
     # ─── TAB 4: CLASIFICACIÓN ─────────────────────────────────
     with t4:
-        st.markdown(f"### 📋 Clasificación · {league_name}")
+        st.markdown(f"### Clasificación · {league_name}")
         if standings_df.empty:
             st.warning("No disponible.")
         else:
@@ -3811,7 +3813,7 @@ def main():
 
     # ─── TAB 5: TRACKER ──────────────────────────────────────
     with t5:
-        st.markdown("### 📈 Tracker · Racha & Historial")
+        st.markdown("### Tracker · Racha & Historial")
         history = load_history()
         streak_count, streak_type = get_streak(history)
         stats = get_stats(history)
@@ -3925,7 +3927,7 @@ def main():
 
         # ── Pendientes ────────────────────────────────────
         if pending_picks:
-            st.markdown(f"#### ⏳ Pendientes de resolución ({len(pending_picks)})")
+            st.markdown(f"#### Pendientes de resolución ({len(pending_picks)})")
             for p in sorted(pending_picks, key=lambda x: x.get("date_match",""), reverse=True):
                 with st.container():
                     pc1, pc_co, pc2, pc3, pc4 = st.columns([3, 1.2, 0.9, 0.9, 0.6])
@@ -3951,7 +3953,7 @@ def main():
 
         # ── Historial resuelto ────────────────────────────
         if resolved_picks:
-            st.markdown(f"#### 📋 Historial ({len(resolved_picks)} picks resueltos)")
+            st.markdown(f"#### Historial ({len(resolved_picks)} picks resueltos)")
             df_hist = pd.DataFrame(resolved_picks)
             df_hist["Resultado"] = df_hist["result"].map({"hit":"✅ Hit","miss":"❌ Miss"})
             df_hist["P&L"]       = df_hist["pnl"].apply(lambda x: f"{x:+.2f}" if x is not None else "—")
@@ -3977,7 +3979,7 @@ def main():
         all_resolved = [p for p in history if p["result"] in ("hit", "miss")]
         if all_resolved:
             st.markdown("---")
-            st.markdown("#### 🎯 Precisión del modelo por fecha de partido")
+            st.markdown("#### Precisión del modelo por fecha de partido")
 
             # Agrupar por date_match
             from collections import defaultdict
