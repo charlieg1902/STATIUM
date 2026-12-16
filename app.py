@@ -1837,7 +1837,7 @@ def detect_value_bets(probs, bk, home_name, away_name, ev_threshold, corner_prob
                       "edge":round(edge,4),"bk_odds":bk_odd,"ev":round(ev,4),
                       "conf_label":cl,"conf_key":ck,"conf_icon":ci,
                       "ev_css":ev_css,"conf_css":conf_css,
-                      "kelly":kelly_criterion(p_adj, bk_odd),
+                      "kelly":(0.0 if ck=="low" else kelly_criterion(p_adj, bk_odd)),
                       "home":home_name,"away":away_name,
                       "bookmaker": bk_source})
     return found
@@ -2447,7 +2447,7 @@ def vb_card_html(vb, idx=0):
     stake = vb.get("kelly", 0)
     chips = (f'<span class="conf-tag {vb.get("conf_css", "conf-medium")}">{CONF_ICON_SVG.get(ck, "")} {vb.get("conf_label", "")}</span>'
              f'<span class="vb-chip" title="Ganancia media esperada por unidad apostada">Valor <b>{vb.get("ev", 0)*100:+.1f}%</b></span>'
-             f'<span class="vb-chip" title="¼ Kelly, tope 2% del bankroll">Stake <b>{stake}u</b></span>')
+             f'<span class="vb-chip" title="¼ Kelly, tope 2% del bankroll. Sin stake cuando hay discrepancia alta.">Stake <b>{(str(stake) + "u") if stake else "—"}</b></span>')
     return (
         f'<div class="vb-card vb-card-{ck}" style="animation-delay:{idx*0.07:.2f}s">'
         '<div class="vb-top"><div class="vb-main">'
@@ -2619,8 +2619,8 @@ def best_pick(vbs):
     """Pick estrella: mayor valor entre los de señal moderada; si no hay, entre los marginales (nunca una discrepancia alta)."""
     if not vbs:
         return None
-    pool = [v for v in vbs if v["conf_key"] == "high"] or [v for v in vbs if v["conf_key"] == "medium"] or list(vbs)
-    return max(pool, key=lambda v: v["ev"])
+    pool = [v for v in vbs if v["conf_key"] == "high"] or [v for v in vbs if v["conf_key"] == "medium"]
+    return max(pool, key=lambda v: v["ev"]) if pool else None
 
 def radar_html(vbs):
     """Panel resumen de los picks visibles: total, EV medio, cuota media y reparto por confianza."""
@@ -2665,7 +2665,9 @@ def tape_html(vbs, limit=10):
         return ""
     def short(n):
         return _esc(str(n).replace(" AFC", "").replace(" FC", "").strip()[:18])
-    top = sorted(vbs, key=lambda x: x["ev"], reverse=True)[:limit]
+    top = sorted([v for v in vbs if v.get("conf_key") != "low"], key=lambda x: x["ev"], reverse=True)[:limit]
+    if not top:
+        return ""
     items = "".join(
         f'<span class="tape-item"><b>{short(v["home"])}</b> vs <b>{short(v["away"])}</b>'
         f'<span>{_esc(str(v["label"]))}</span><span class="tape-odds">{v["bk_odds"]}</span>'
@@ -3295,8 +3297,8 @@ def main():
 
             col_l, col_r = st.columns([1,1])
             _preset_default = PRESETS[preset_sel] or ALL_MARKETS
-            conf_filter   = col_l.multiselect("Confianza", ALL_CONF, default=ALL_CONF,
-                                               help="Si lo dejas vacío se muestran todos los niveles de confianza.")
+            conf_filter   = col_l.multiselect("Señal", ALL_CONF, default=ALL_CONF[:2],
+                                               help="Discrepancia alta = el modelo difiere mucho del mercado; en el backtest rinde peor, por eso está oculta por defecto. Si lo dejas vacío se muestran todas.")
             market_filter = col_r.multiselect("Mercado", ALL_MARKETS, default=_preset_default,
                                                help="Si lo dejas vacío se muestran todos los mercados.",
                                                key="vb_market")
@@ -3323,6 +3325,9 @@ def main():
                 st.markdown(GUIDE_MD)
                 st.markdown(TRUST_MD)
 
+        _hidden = [v for v in _sorted if v["conf_label"] not in conf_eff and market_category(v["label"]) in market_eff]
+        if _hidden:
+            st.caption(f"{len(_hidden)} pick(s) con discrepancia alta ocultos: el backtest muestra que rinden peor. Puedes mostrarlos en Filtros avanzados → Señal.")
         if not filtered:
             st.markdown(empty_state_html(
                 "Sin picks con estos criterios",
